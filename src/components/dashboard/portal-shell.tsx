@@ -142,15 +142,16 @@ const PORTAL_NAV: readonly NavEntry[] = [
     id: 'documents',
     label: 'Documents',
     icon: FileText,
-    phaseBadge: 'P15',
+    href: '/portal/documents',
     roles: ['CEO', 'ADMIN', 'SITE_SUPERVISOR'],
   },
   {
     id: 'reports',
     label: 'Analytics & Reports',
     icon: BarChart3,
-    phaseBadge: 'P17',
+    href: '/portal/reports',
     roles: ['CEO', 'ADMIN'],
+    permissionHint: 'finance.view_reports',
   },
   {
     id: 'permissions',

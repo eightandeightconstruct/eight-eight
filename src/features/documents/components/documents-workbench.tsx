@@ -218,7 +218,7 @@ function RecordPaymentModal({
               Record New Payment
             </h3>
             <p className="text-xs text-muted-foreground">
-              {invoice.invoice_code} &bull; Balance Due:{' '}
+              {invoice.invoice_code} • Balance Due:{' '}
               <span className="font-semibold text-brand-navy">
                 {formatMoney(balance, invoice.currency)}
               </span>
@@ -456,7 +456,7 @@ function LinkPaymentModal({
               Link Existing Income Payment (CEO)
             </h3>
             <p className="text-xs text-muted-foreground">
-              {invoice.invoice_code} &bull; Balance Due:{' '}
+              {invoice.invoice_code} • Balance Due:{' '}
               <span className="font-semibold text-brand-navy">
                 {formatMoney(balance, invoice.currency)}
               </span>
@@ -511,7 +511,7 @@ function LinkPaymentModal({
                 {selectedTx ? (
                   <p className="mt-1.5 text-[11px] text-muted-foreground">
                     Payer: <strong className="text-brand-navy">{selectedTx.counterparty ?? '—'}</strong>{' '}
-                    &bull; Date: {formatWatDate(selectedTx.paidDate)} &bull; Ref:{' '}
+                    • Date: {formatWatDate(selectedTx.paidDate)} • Ref:{' '}
                     {selectedTx.paymentReference ?? '—'}
                   </p>
                 ) : null}
@@ -620,7 +620,7 @@ function GenerateReceiptModal({
               Generate Payment Receipt
             </h3>
             <p className="text-xs text-muted-foreground">
-              {tx.txCode} &bull; {formatMoney(tx.amountNgn, currency)}
+              {tx.txCode} • {formatMoney(tx.amountNgn, currency)}
             </p>
           </div>
           <button
@@ -1303,9 +1303,9 @@ export function DocumentsWorkbench({
                           <span className="font-semibold text-brand-navy">
                             {inv.client_name}
                           </span>
-                          {inv.client_company ? ` (${inv.client_company})` : ''} &bull; Issue:{' '}
+                          {inv.client_company ? ` (${inv.client_company})` : ''} • Issue:{' '}
                           {formatWatDate(inv.issue_date)}
-                          {inv.due_date ? ` &bull; Due: ${formatWatDate(inv.due_date)}` : ''}
+                          {inv.due_date ? ` • Due: ${formatWatDate(inv.due_date)}` : ''}
                         </p>
                       </div>
 
@@ -1347,9 +1347,9 @@ export function DocumentsWorkbench({
                                 <strong className="font-mono text-brand-navy">
                                   {pay.txCode ?? 'TXN'}
                                 </strong>{' '}
-                                &bull; {formatMoney(pay.amount_ngn, inv.currency)}
-                                {pay.txDate ? ` &bull; ${formatWatDate(pay.txDate)}` : ''}
-                                {pay.paymentReference ? ` &bull; Ref: ${pay.paymentReference}` : ''}
+                                • {formatMoney(pay.amount_ngn, inv.currency)}
+                                {pay.txDate ? ` • ${formatWatDate(pay.txDate)}` : ''}
+                                {pay.paymentReference ? ` • Ref: ${pay.paymentReference}` : ''}
                               </span>
                               {pay.receiptId && pay.receiptCode ? (
                                 <Link
@@ -1519,9 +1519,9 @@ export function DocumentsWorkbench({
                           <span className="font-semibold text-brand-navy">
                             {quo.client_name}
                           </span>{' '}
-                          &bull; Issued: {formatWatDate(quo.issue_date)}
+                          • Issued: {formatWatDate(quo.issue_date)}
                           {quo.valid_until
-                            ? ` &bull; Valid until: ${formatWatDate(quo.valid_until)}`
+                            ? ` • Valid until: ${formatWatDate(quo.valid_until)}`
                             : ''}
                         </p>
                       </div>
@@ -1661,9 +1661,9 @@ export function DocumentsWorkbench({
                         {rcp.payer_name} — {rcp.received_for}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {formatWatDate(rcp.payment_date)} &bull;{' '}
+                        {formatWatDate(rcp.payment_date)} •{' '}
                         {PAYMENT_METHOD_LABELS[rcp.payment_method] ?? rcp.payment_method}
-                        {rcp.payment_reference ? ` &bull; Ref: ${rcp.payment_reference}` : ''}
+                        {rcp.payment_reference ? ` • Ref: ${rcp.payment_reference}` : ''}
                       </p>
                       {rcp.status === 'voided' && rcp.void_reason ? (
                         <p className="text-xs text-red-700">
@@ -1725,7 +1725,7 @@ export function DocumentsWorkbench({
                           <p className="font-mono font-bold text-brand-navy">{tx.txCode}</p>
                           <p className="font-semibold text-brand-navy">{tx.title}</p>
                           <p className="text-muted-foreground">
-                            {tx.counterparty ?? '—'} &bull; {formatWatDate(tx.paidDate)}
+                            {tx.counterparty ?? '—'} • {formatWatDate(tx.paidDate)}
                           </p>
                         </div>
                         <div className="text-right space-y-1.5">

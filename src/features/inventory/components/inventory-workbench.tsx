@@ -496,7 +496,7 @@ function StockMovementModal({
               Record Stock Movement — {item.sku}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {item.name} &bull; On Hand:{' '}
+              {item.name} • On Hand:{' '}
               <strong className="text-brand-navy">
                 {onHand} {item.unit}
               </strong>

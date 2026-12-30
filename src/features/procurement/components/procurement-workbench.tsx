@@ -1317,7 +1317,7 @@ function RecordPoPaymentModal({
           <div>
             <h3 className="text-base font-bold text-brand-navy">Record Supplier Payment</h3>
             <p className="text-xs text-muted-foreground">
-              {po.po_code} &bull; {po.vendorName} &bull; Balance:{' '}
+              {po.po_code} • {po.vendorName} • Balance:{' '}
               <strong className="text-brand-navy">{formatMoney(balance, po.currency)}</strong>
             </p>
           </div>
@@ -1537,7 +1537,7 @@ function LinkExpenseModal({
               Link Existing Expense (CEO)
             </h3>
             <p className="text-xs text-muted-foreground">
-              {po.po_code} &bull; Balance Due:{' '}
+              {po.po_code} • Balance Due:{' '}
               <strong className="text-brand-navy">{formatMoney(balance, po.currency)}</strong>
             </p>
           </div>
@@ -1588,7 +1588,7 @@ function LinkExpenseModal({
                 {selectedTx ? (
                   <p className="mt-1.5 text-[11px] text-muted-foreground">
                     Payee: <strong className="text-brand-navy">{selectedTx.counterparty ?? '—'}</strong>{' '}
-                    &bull; Date: {formatWatDate(selectedTx.paidDate)}
+                    • Date: {formatWatDate(selectedTx.paidDate)}
                   </p>
                 ) : null}
               </div>
@@ -2194,11 +2194,11 @@ export function ProcurementWorkbench({
                         <p className="text-xs text-muted-foreground">
                           Vendor:{' '}
                           <span className="font-semibold text-brand-navy">{po.vendorName}</span>{' '}
-                          &bull; Order: {formatWatDate(po.order_date)}
+                          • Order: {formatWatDate(po.order_date)}
                           {po.expected_delivery_date
-                            ? ` &bull; ETA: ${formatWatDate(po.expected_delivery_date)}`
+                            ? ` • ETA: ${formatWatDate(po.expected_delivery_date)}`
                             : ''}
-                          {' '}&bull; {po.items.length} line(s)
+                          {' '}• {po.items.length} line(s)
                         </p>
                       </div>
 
@@ -2239,9 +2239,9 @@ export function ProcurementWorkbench({
                                 <strong className="font-mono text-brand-navy">
                                   {pay.txCode ?? 'EXP'}
                                 </strong>{' '}
-                                &bull; {formatMoney(pay.amount_ngn, po.currency)}
-                                {pay.txDate ? ` &bull; ${formatWatDate(pay.txDate)}` : ''}
-                                {pay.paymentReference ? ` &bull; Ref: ${pay.paymentReference}` : ''}
+                                • {formatMoney(pay.amount_ngn, po.currency)}
+                                {pay.txDate ? ` • ${formatWatDate(pay.txDate)}` : ''}
+                                {pay.paymentReference ? ` • Ref: ${pay.paymentReference}` : ''}
                               </span>
                             </div>
                           ))}

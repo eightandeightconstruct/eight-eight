@@ -17,6 +17,7 @@ export const PERMISSION_KEYS = [
   'procurement.manage',
   'inventory.manage',
   'equipment.manage',
+  'documents.manage',
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -157,6 +158,13 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
     key: 'equipment.manage',
     label: 'Manage Equipment',
     description: 'Manage equipment assets, site checkouts/returns, meter readings, and maintenance logs.',
+    category: 'Operations & Supply',
+    isFinancial: false,
+  },
+  {
+    key: 'documents.manage',
+    label: 'Manage Documents',
+    description: 'Upload, organize, version, and archive company and project vault documents.',
     category: 'Operations & Supply',
     isFinancial: false,
   },

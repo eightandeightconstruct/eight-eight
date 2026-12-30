@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eight &amp; Eight Internal Portal &mdash; Owner Handover Sheet</title>
+  <style>
+    :root {
+      --navy: #0f2342;
+      --navy-soft: #1a355e;
+      --gold: #d99b18;
+      --gold-bg: #fef9e7;
+      --border: #d5dde7;
+      --muted: #526072;
+      --ink: #17212f;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --tint: #f6f8fb;
+      --green: #047857;
+      --red: #b91c1c;
+      --amber: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 8.6pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      box-shadow: 0 2px 6px rgba(15, 35, 66, 0.06);
+      font-size: 9pt;
+    }
+
+    .toolbar button {
+      background: var(--navy);
+      color: #fff;
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 8.5pt;
+      cursor: pointer;
+    }
+
+    .toolbar button:hover { background: var(--navy-soft); }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 14px auto;
+      background: var(--card);
+      padding: 11mm 12mm 10mm;
+      box-shadow: 0 6px 24px rgba(15, 35, 66, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    .page-header {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 8px;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3.5px solid var(--gold);
+    }
+
+    .page-header .eyebrow {
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #f6cf6b;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .page-header h1 {
+      font-size: 15pt;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .page-header p {
+      font-size: 8pt;
+      color: #d6e0ee;
+      margin-top: 3px;
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 7.4pt;
+      color: #dbe4f0;
+      white-space: nowrap;
+      line-height: 1.45;
+    }
+
+    .header-meta strong { color: #fff; }
+
+    .page-mini-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 4px;
+      font-size: 7.8pt;
+      color: var(--muted);
+    }
+
+    .page-mini-header strong {
+      color: var(--navy);
+      font-size: 9pt;
+      letter-spacing: 0.01em;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.2pt;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+    }
+
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 7.5pt;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .key-pill {
+      background: var(--gold-bg);
+      border: 1px solid #f0d78c;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 7.4pt;
+      line-height: 1.3;
+    }
+
+    .key-pill strong {
+      display: block;
+      color: #7c5600;
+      font-size: 7.5pt;
+      margin-bottom: 1px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.8pt;
+    }
+
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      font-weight: 700;
+      padding: 4.5px 6px;
+      font-size: 7.3pt;
+      letter-spacing: 0.02em;
+    }
+
+    td {
+      border-bottom: 1px solid #e3e8ef;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td { background: #fafbfd; }
+
+    .group-row td {
+      background: #e9eff7 !important;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 7.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: var(--card);
+    }
+
+    .card-tint { background: var(--tint); }
+
+    .card h3 {
+      font-size: 8.2pt;
+      color: var(--navy);
+      margin-bottom: 4px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .role-tag {
+      font-size: 6.4pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1.5px 5px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .role-tag.ceo { background: #fef3c7; color: #92400e; }
+    .role-tag.admin { background: #e0f2fe; color: #075985; }
+    .role-tag.sup { background: #dcfce7; color: #166534; }
+
+    ul.tight {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 7.6pt;
+    }
+
+    ul.tight li {
+      padding-left: 9px;
+      position: relative;
+    }
+
+    ul.tight li::before {
+      content: "\2022";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 5px 0 7px;
+    }
+
+    .gate {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: center;
+      background: var(--tint);
+      font-size: 7.2pt;
+    }
+
+    .gate.paid { border-top-color: var(--green); }
+    .gate.void { border-top-color: #94a3b8; background: #f8fafc; }
+
+    .gate strong {
+      display: block;
+      font-size: 7.5pt;
+      color: var(--navy);
+      margin-bottom: 1px;
+    }
+
+    .callout {
+      border-left: 3.5px solid var(--navy);
+      background: var(--tint);
+      border-radius: 0 6px 6px 0;
+      padding: 6px 9px;
+      font-size: 7.7pt;
+    }
+
+    .callout strong { color: var(--navy); }
+
+    .callout-gold {
+      border-left-color: var(--gold);
+      background: var(--gold-bg);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 7.1pt;
+      background: #edf1f6;
+      padding: 0 3px;
+      border-radius: 3px;
+      color: #0f2342;
+    }
+
+    .money-g { color: var(--green); font-weight: 700; }
+    .money-r { color: var(--red); font-weight: 700; }
+    .money-a { color: var(--amber); font-weight: 700; }
+
+    .signoff {
+      border: 1px solid var(--navy);
+      border-radius: 7px;
+      padding: 7px 10px;
+      background: #fbfcfe;
+    }
+
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 7.3pt;
+      color: var(--muted);
+    }
+
+    .sig-line {
+      border-bottom: 1px solid #94a3b8;
+      height: 18px;
+      margin-bottom: 2px;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 6.9pt;
+      color: var(--muted);
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div>
+      <strong>Eight &amp; Eight Construction &mdash; Owner Handover Sheet</strong>
+      <span style="color:#526072;"> &middot; 1 Double-Sided A4 Sheet (2 Pages)</span>
+    </div>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- ======================== PAGE 1 (FRONT) ======================== -->
+  <section class="page">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Executive Handover Brief &bull; Internal Management Portal</div>
+        <h1>Eight &amp; Eight Operations &amp; Finance Portal</h1>
+        <p>Plain-language guide to the three money desks, built-in safeguards, all 16 modules, and daily team workflow.</p>
+      </div>
+      <div class="header-meta">
+        <div><strong>Document:</strong> Owner Quick-Start (v1.0)</div>
+        <div><strong>Sheet:</strong> Page 1 of 2 (Front)</div>
+        <div><strong>Timezone:</strong> Africa/Lagos (WAT)</div>
+        <div><strong>Currency:</strong> Nigerian Naira (&#8358; / NGN)</div>
+      </div>
+    </header>
+
+    <!-- 60-Second Key Points -->
+    <div>
+      <div class="section-title"><span class="num-badge">0</span> Five Rules to Remember (Read in 60 Seconds)</div>
+      <div class="key-strip">
+        <div class="key-pill">
+          <strong>1. Cashbook Is Truth</strong>
+          Finance is the live bank register. Money enters or leaves <em>once</em> and is never typed twice.
+        </div>
+        <div class="key-pill">
+          <strong>2. Dates Explain Gaps</strong>
+          Analytics filters by period. Switch to <strong>All Time</strong> whenever matching Finance totals.
+        </div>
+        <div class="key-pill">
+          <strong>3. 4 Gates Stop Leaks</strong>
+          Expenses pass Request &rarr; Approve &rarr; Authorise &rarr; Paid. Cancelled items are Voided, not deleted.
+        </div>
+        <div class="key-pill">
+          <strong>4. Admin Checks First</strong>
+          Field Reports require Admin verification before CEO Final Approval unlocks.
+        </div>
+        <div class="key-pill">
+          <strong>5. CEO Holds the Keys</strong>
+          Only the CEO issues formal invoices, grants Admin Permissions, and views CEO-only files.
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: The 3 Money Desks -->
+    <div>
+      <div class="section-title"><span class="num-badge">1</span> The Three Money Desks: Finance vs. Invoices &amp; Quotes vs. Analytics</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:17%;">Portal Page</th>
+            <th style="width:19%;">Office Desk Analogy</th>
+            <th style="width:31%;">Question It Answers for the Owner</th>
+            <th style="width:33%;">Illustrative Snapshot (Dec 2026 Test Data)*</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Finance</strong></td>
+            <td>Company Cashbook / Bank Register</td>
+            <td>&ldquo;Every naira that has actually entered or left our account &mdash; <strong>all-time</strong>.&rdquo;</td>
+            <td><span class="money-g">&#8358;50,000,000</span> in &minus; <span class="money-r">&#8358;5,150,000</span> out = <strong>&#8358;44,850,000</strong> net cash</td>
+          </tr>
+          <tr>
+            <td><strong>Invoices &amp; Quotes</strong></td>
+            <td>Client Billing Desk</td>
+            <td>&ldquo;What we promised to charge clients, what they have paid, and what they still owe us.&rdquo;</td>
+            <td><strong>&#8358;100,000,000</strong> billed (<span class="money-g">&#8358;50M</span> paid &bull; <span class="money-a">&#8358;50M</span> balance due)</td>
+          </tr>
+          <tr>
+            <td><strong>Analytics &amp; Reports</strong></td>
+            <td>Boardroom Summary</td>
+            <td>&ldquo;How did the business perform in a chosen period across cash, projects, fleet, and compliance?&rdquo;</td>
+            <td>Defaults to <strong>All Time</strong> (matches Finance). Under <em>This Month (Dec 2026)</em>: <span class="money-g">&#8358;50M</span> &minus; <span class="money-r">&#8358;150K</span> = <strong>&#8358;49,850,000</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-gold" style="margin-top:6px;">
+        <strong>Why different screens sometimes show different numbers (not a bug):</strong>
+        In the Dec 2026 test snapshot above, Finance shows <strong>&#8358;44.85M</strong> while Analytics filtered to <em>Dec 2026</em> shows <strong>&#8358;49.85M</strong> &mdash; an exact <strong>&#8358;5,000,000 gap</strong>. That is the August 2025 equipment purchase (<span class="mono">TXN-20261230-65DEA8</span>, &#8358;5,000,000 dated 28 Aug 2025): <em>This Month</em> hides it and shows only December spend (&#8358;100,000 maintenance + &#8358;50,000 transport = &#8358;150,000). Click <strong>All Time</strong> in Analytics &amp; Reports and both screens match to the kobo. Meanwhile, <strong>Invoices &amp; Quotes</strong> tracks <em>client receivables only</em> &mdash; it never subtracts operating expenses like fuel, transport, or repairs.
+      </div>
+    </div>
+
+    <!-- Section 2: How Finance Safeguards Work -->
+    <div>
+      <div class="section-title"><span class="num-badge">2</span> How Finance Safeguards (&ldquo;Bottlenecks&rdquo;) Protect Company Money</div>
+      <p style="font-size:7.6pt; color:var(--muted); margin-bottom:4px;">
+        Deliberate checkpoints stop silent payouts, unapproved billing, mystery expenses, and double-counted bank transfers.
+      </p>
+
+      <div style="font-size:7.4pt; font-weight:700; color:var(--navy); margin-bottom:2px;">A. The 4-Gate Spending Pipeline (Every Expense Leaves a Trail)</div>
+      <div class="pipeline">
+        <div class="gate">
+          <strong>1. Pending Approval</strong>
+          Request raised with amount, reason &amp; receipt. Zero money moved.
+        </div>
+        <div class="gate">
+          <strong>2. Approved</strong>
+          Management confirms the purchase is needed &amp; reasonable.
+        </div>
+        <div class="gate">
+          <strong>3. Authorised</strong>
+          Leadership clears funds for release. Counted in <em>Committed</em>.
+        </div>
+        <div class="gate paid">
+          <strong>4. Paid / Settled</strong>
+          Bank reference &amp; pay date logged. Deducted from live net cash.
+        </div>
+        <div class="gate void">
+          <strong>Voided (Audit)</strong>
+          Replaces &ldquo;delete&rdquo;. Keeps cancelled records visible with reason.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-tint">
+          <h3>B. Parent Tags on Every Naira</h3>
+          <p style="font-size:7.5pt; color:#334155;">
+            Instead of mystery notes like <em>&ldquo;cash out &#8358;100k&rdquo;</em>, every ledger line links directly to what caused it:
+          </p>
+          <ul class="tight" style="margin-top:4px;">
+            <li><strong>Equipment Purchase:</strong> e.g. <span class="mono">EQP-AA0835</span> (&#8358;5,000,000)</li>
+            <li><strong>Equipment Maintenance:</strong> e.g. <span class="mono">MNT-20261230-C8F7EC</span> (&#8358;100,000)</li>
+            <li><strong>Field Assignment:</strong> e.g. <span class="mono">EXP-20261229-8EFF46</span> (&#8358;50,000 transport)</li>
+            <li><strong>Client Invoice / Receipt:</strong> e.g. <span class="mono">INV-20261230-1C9132</span></li>
+          </ul>
+          <p style="font-size:7.3pt; color:var(--muted); margin-top:4px;">
+            Result: Analytics automatically computes true lifetime asset cost (e.g. &#8358;5.0M + &#8358;100K = <strong>&#8358;5.1M</strong>).
+          </p>
+        </div>
+
+        <div class="card card-tint">
+          <h3>C. Zero Double-Counting &amp; CEO-Only Issuing</h3>
+          <ul class="tight">
+            <li><strong>Link, Don&rsquo;t Re-Enter:</strong> When a client transfers money (e.g. &#8358;50M Ref <span class="mono">Nip987654444</span>), Finance logs it <em>once</em> (<span class="mono">TXN-20261229-46603F</span>). Invoices then <strong>links</strong> that entry to reduce balance due and issue receipt <span class="mono">RCP-20261230-736A61</span> &mdash; cash stays &#8358;50M, not &#8358;100M.</li>
+            <li><strong>Unlinked / Unreceipted Alert:</strong> Warns immediately if settled bank income lacks an invoice link or receipt (healthy target: <strong>0 / 0</strong>).</li>
+            <li><strong>CEO-Only Issuing:</strong> Staff/Admin may prepare <em>Draft</em> quotes or invoices, but only the CEO can formally <strong>issue</strong> a legal invoice to a client.</li>
+            <li><strong>Committed vs. Cash Out:</strong> <em>Committed / Pending</em> tracks approved funds not yet paid out so you never overspend your bank balance.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Trace One Real Naira Transaction -->
+    <div>
+      <div class="section-title"><span class="num-badge">3</span> Quick Terms &amp; Lifecycle of a Real Project Transaction</div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Contract &rarr; Invoice</h3>
+          <p style="font-size:7.4pt; color:#334155;">
+            Project <span class="mono">PRJ-20261229-A6D3BD</span> is created with its client &amp; budget. A quotation converts into an invoice draft, reviewed and <strong>issued by the CEO</strong> (&#8358;100M). Balance due opens at &#8358;100M.
+          </p>
+        </div>
+        <div class="card">
+          <h3>2. Transfer &rarr; Link &amp; Receipt</h3>
+          <p style="font-size:7.4pt; color:#334155;">
+            Client pays &#8358;50M. Finance records it once as <em>Paid</em> income. Invoices links that entry &rarr; invoice becomes <em>Partially Paid</em> (&#8358;50M balance due) and generates a printable PDF receipt.
+          </p>
+        </div>
+        <div class="card">
+          <h3>3. Costs &rarr; Boardroom View</h3>
+          <p style="font-size:7.4pt; color:#334155;">
+            Site transport, repairs, and capital buys are logged with Parent Tags. <strong>Analytics &amp; Reports</strong> rolls up net cash, project margin vs. overhead, fleet costs, and CSV / PDF packs automatically.
+          </p>
+        </div>
+      </div>
+
+      <table style="margin-top:6px;">
+        <thead>
+          <tr>
+            <th style="width:22%;">Term on Screen</th>
+            <th style="width:39%;">Plain-English Meaning</th>
+            <th style="width:39%;">Where to Check It</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Net Cash Position</strong></td>
+            <td>Actual settled Cash In minus actual disbursed Cash Out.</td>
+            <td><strong>Finance</strong> (all-time) &amp; <strong>Analytics</strong> (selected period)</td>
+          </tr>
+          <tr>
+            <td><strong>Committed / Pending</strong></td>
+            <td>Approved or awaiting-payment expenses not yet left the bank.</td>
+            <td><strong>Finance</strong> KPI card &amp; <strong>Analytics</strong> Overview tab</td>
+          </tr>
+          <tr>
+            <td><strong>Open Receivables</strong></td>
+            <td>Unpaid balances owed by clients on issued/partial invoices (all-time).</td>
+            <td><strong>Invoices &amp; Quotes</strong> &amp; <strong>Analytics</strong> KPI card</td>
+          </tr>
+          <tr>
+            <td><strong>Unassigned Overhead</strong></td>
+            <td>Company expenses not tied to one project (e.g. head-office or fleet buys).</td>
+            <td><strong>Analytics</strong> &rarr; <em>Projects</em> tab reconciliation row</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:2px;">
+      <strong>* Note on Test Data:</strong> Amounts above reflect the Dec 2026 testing snapshot (<span class="mono">Arrival Float Bridge</span>, <span class="mono">EQP-AA0835</span>, Federal Palace). Figures update automatically in real time as live projects, invoices, and expenses replace test entries. Remember to finalize <strong>Billing Defaults</strong> (RC/TIN, address, bank account, signatory) inside <em>Invoices &amp; Quotes</em> before issuing live client PDFs.
+    </div>
+
+    <footer class="page-footer">
+      <span>Eight &amp; Eight Construction &bull; Confidential Internal Handover Document</span>
+      <span>Page 1 of 2 (Front) &mdash; Turn over for Portal Map, Roles &amp; Sign-Off</span>
+    </footer>
+  </section>
+
+  <!-- ======================== PAGE 2 (BACK) ======================== -->
+  <section class="page">
+    <div class="page-mini-header">
+      <strong>Eight &amp; Eight Internal Portal &mdash; Owner Handover Sheet</strong>
+      <span>Page 2 of 2 (Back) &bull; Navigation, Team Roles, Weekly Routine &amp; Sign-Off</span>
+    </div>
+
+    <!-- Section 4: Every Navbar Button Explained -->
+    <div>
+      <div class="section-title"><span class="num-badge">4</span> Complete Sidebar Map (All 16 Navigation Buttons)</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%;">Button</th>
+            <th style="width:52%;">What It Does (Owner&rsquo;s Explanation)</th>
+            <th style="width:15%;">Primary Users</th>
+            <th style="width:15%;">Key Signal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="4">Field Operations &amp; Delivery</td></tr>
+          <tr>
+            <td><strong>1. Dashboard</strong></td>
+            <td>Morning control tower showing today&rsquo;s headline numbers, pending approvals, and alerts in one glance.</td>
+            <td>All (role-scoped)</td>
+            <td>Action items today</td>
+          </tr>
+          <tr>
+            <td><strong>2. Field Reports</strong></td>
+            <td>Daily site logs: work completed, weather, materials used, headcount, safety incidents, blockers, and proof photos.</td>
+            <td>Sup &rarr; Admin &rarr; CEO</td>
+            <td>Awaiting verification</td>
+          </tr>
+          <tr>
+            <td><strong>3. Website Inquiries</strong></td>
+            <td>Messages &amp; quote requests submitted on the public website, ready to follow up or convert into a quotation.</td>
+            <td>Admin, CEO</td>
+            <td>Unanswered leads</td>
+          </tr>
+          <tr>
+            <td><strong>4. Projects</strong></td>
+            <td>Master folder per contract: client details, site location, dates, assigned team, and approved contract budget.</td>
+            <td>Admin, CEO</td>
+            <td>Budget vs. spend</td>
+          </tr>
+          <tr>
+            <td><strong>5. Staff</strong></td>
+            <td>Employee directory holding roles, departments, contact details, and account status (active / suspended / inactive).</td>
+            <td>CEO, Admin*</td>
+            <td>Active accounts</td>
+          </tr>
+          <tr>
+            <td><strong>6. Assignments</strong></td>
+            <td>Specific site tasks &amp; daily/weekly targets with priority, deadlines, target vs. actual quantities, and review notes.</td>
+            <td>Admin &rarr; Sup</td>
+            <td>Overdue open tasks</td>
+          </tr>
+
+          <tr class="group-row"><td colspan="4">Money &amp; Commercial</td></tr>
+          <tr>
+            <td><strong>7. Finance</strong></td>
+            <td>Live all-time cashbook: settled inflows, paid outflows, expense requests, 4-gate approvals, and Parent Tags.</td>
+            <td>CEO, Admin*</td>
+            <td>Pending &amp; net cash</td>
+          </tr>
+          <tr>
+            <td><strong>8. Invoices &amp; Quotes</strong></td>
+            <td>Client billing desk: draft quotes, CEO-issued invoices, payment linking, official receipts, A4 PDFs, &amp; Billing Defaults.</td>
+            <td>Admin (draft), CEO</td>
+            <td>Balance due / 0-0 alert</td>
+          </tr>
+
+          <tr class="group-row"><td colspan="4">Assets, Supply &amp; Company Vault</td></tr>
+          <tr>
+            <td><strong>9. Procurement</strong></td>
+            <td>Vendor register &amp; Purchase Orders (POs): materials ordered, deliveries received, and supplier balances owed.</td>
+            <td>Admin*, CEO</td>
+            <td>Unpaid PO balances</td>
+          </tr>
+          <tr>
+            <td><strong>10. Inventory</strong></td>
+            <td>Store/warehouse stock ledger (cement, granite, tools, consumables), stock movements to sites, and reorder alerts.</td>
+            <td>Admin*, CEO</td>
+            <td>Low-stock alerts</td>
+          </tr>
+          <tr>
+            <td><strong>11. Equipment</strong></td>
+            <td>Fleet register: purchase cost, status (available / deployed / maintenance), repair logs, downtime, &amp; expiry dates.</td>
+            <td>Admin*, CEO</td>
+            <td>Service/ins. &le;30d</td>
+          </tr>
+          <tr>
+            <td><strong>12. Documents</strong></td>
+            <td>Secure digital vault (CAC, insurance, contracts, permits, drawings) with expiry tracking &amp; <strong>CEO-only</strong> privacy locks.</td>
+            <td>CEO, Admin*</td>
+            <td>Expired / &le;30d docs</td>
+          </tr>
+
+          <tr class="group-row"><td colspan="4">Executive Intelligence &amp; Security Control</td></tr>
+          <tr>
+            <td><strong>13. Analytics &amp; Reports</strong></td>
+            <td>Boardroom dashboard: date &amp; project filters, cashflow &amp; expense charts, profitability vs. overhead, CSVs &amp; Print Pack.</td>
+            <td>CEO, Admin*</td>
+            <td>Margin &amp; overdue</td>
+          </tr>
+          <tr>
+            <td><strong>14. Permissions</strong></td>
+            <td>The key cabinet: CEO toggles exactly which features Admin accounts may view or manage (fail-closed by default).</td>
+            <td>CEO only</td>
+            <td>Admin access keys</td>
+          </tr>
+          <tr>
+            <td><strong>15. Audit Logs</strong></td>
+            <td>Tamper-resistant security log recording <em>who</em> created, edited, approved, issued, or voided <em>what</em> and <em>when</em>.</td>
+            <td>CEO, Admin*</td>
+            <td>Unusual actions</td>
+          </tr>
+          <tr>
+            <td><strong>16. Settings</strong></td>
+            <td>Personal account profile, password updates, and portal preferences (letterhead/bank details live in <em>Billing Defaults</em>).</td>
+            <td>All (own profile)</td>
+            <td>Security hygiene</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:6.9pt; color:var(--muted); margin-top:2px;">* Admin access depends strictly on keys enabled by the CEO inside <strong>Permissions</strong>. Sensitive items (e.g. <em>ceo_only</em> documents, invoice issuing, financial reports) stay locked unless explicitly permitted.</p>
+    </div>
+
+    <!-- Section 5: 3-Role Daily Workflow -->
+    <div>
+      <div class="section-title"><span class="num-badge">5</span> How the 3 Roles Work Together Every Day</div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Site Supervisor <span class="role-tag sup">On Site</span></h3>
+          <ul class="tight">
+            <li><strong>Daily Check-In / Out:</strong> Clocks into site location at shift start &amp; out at close &mdash; creates timestamped attendance trail.</li>
+            <li><strong>Assignments:</strong> Enters actual quantities done against targets (e.g. bags laid) + site notes &amp; submits for review.</li>
+            <li><strong>Field Report:</strong> End-of-shift log covering work done, weather, materials, headcount, blockers, safety, &amp; proof photos.</li>
+            <li><strong>Expense Requests:</strong> Requests site cash with reason &amp; receipt. Cannot edit the bank ledger directly.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Admin <span class="role-tag admin">Office Checker</span></h3>
+          <ul class="tight">
+            <li><strong>First Verification:</strong> Reviews incoming Field Reports for accuracy &amp; evidence. Sign-off unlocks <em>CEO Final Approval</em>.</li>
+            <li><strong>Coordination:</strong> Assigns tasks, handles Website Inquiries, updates stock/equipment logs, &amp; monitors POs.</li>
+            <li><strong>Drafting Only:</strong> Prepares quotations &amp; invoice drafts with accurate line items for CEO sign-off.</li>
+            <li><strong>Gated Access:</strong> Can only open Finance, Reports, or Documents modules switched ON in <em>Permissions</em>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>CEO / Owner <span class="role-tag ceo">Final Authority</span></h3>
+          <ul class="tight">
+            <li><strong>Final Approval:</strong> Signs off verified Field Reports (or returns them with correction notes) without sifting junk.</li>
+            <li><strong>Cash &amp; Issuing:</strong> Approves/authorises major spend &amp; is the <strong>only</strong> role that can formally issue client invoices.</li>
+            <li><strong>Governance:</strong> Controls <em>Permissions</em>, locks <em>CEO-only</em> papers in Documents, &amp; spot-checks <em>Audit Logs</em>.</li>
+            <li><strong>Executive View:</strong> Uses <em>Analytics &amp; Reports</em> (<em>All Time</em> or monthly) to track profit, debt, &amp; fleet burn.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6: Owner Weekly Routine & FAQ -->
+    <div class="grid-2">
+      <div class="card card-tint">
+        <h3>Owner&rsquo;s 5-Minute Weekly Check-In</h3>
+        <ul class="tight">
+          <li><strong>1. Analytics (All Time):</strong> Verify Net Cash matches bank reality &amp; scan <em>Open Receivables</em> for overdue client invoices.</li>
+          <li><strong>2. Finance:</strong> Clear any stuck items in <em>Pending Approval / Expense Requests</em> &amp; check <em>Committed</em> obligations.</li>
+          <li><strong>3. Invoices &amp; Quotes:</strong> Confirm <em>Unlinked / Unreceipted</em> reads <strong>0 / 0</strong> and issue any approved Draft invoices.</li>
+          <li><strong>4. Field &amp; Fleet:</strong> Check overdue Assignments, pending verified Field Reports, and Equipment service/insurance &le;30 days.</li>
+          <li><strong>5. Vault &amp; Audit:</strong> Renew expiring Company Documents (&le;30 days) and glance at <em>Audit Logs</em> for any unexpected voids.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Quick FAQ &mdash; &ldquo;Something Looks Off&rdquo;</h3>
+        <ul class="tight">
+          <li><strong>Why is &ldquo;Final Approve&rdquo; locked on a Field Report?</strong><br />Expected by design &mdash; Admin must verify the report first before CEO sign-off unlocks.</li>
+          <li><strong>Why don&rsquo;t Finance and Analytics totals match?</strong><br />Analytics is filtered to a period. Click <strong>Switch to All Time to match Finance</strong>.</li>
+          <li><strong>Can I delete a wrong transaction or invoice?</strong><br />No &mdash; click <strong>Void</strong> with a reason. Audit history stays intact and totals recalculate cleanly.</li>
+          <li><strong>Why can&rsquo;t Admin see Reports or a Document?</strong><br />Check <em>Permissions</em> (<span class="mono">finance.view_reports</span>) or ensure the file isn&rsquo;t tagged <em>ceo_only</em>.</li>
+          <li><strong>How do I print reports for the bank or board?</strong><br />Open <em>Analytics &amp; Reports</em> &rarr; pick range &rarr; <strong>Print Pack</strong> &rarr; <em>Save as PDF</em> (or download CSVs).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 7: Pre-Launch Readiness & Sign-Off -->
+    <div class="signoff">
+      <div class="section-title" style="margin-bottom:4px; border-bottom-color:#cbd5e1;"><span class="num-badge">6</span> Handover &amp; Go-Live Sign-Off</div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:7.3pt; color:#334155;">
+        <div>&#9744; Billing Defaults set (RC/TIN, bank, signatory)</div>
+        <div>&#9744; Test entries cleaned or replaced</div>
+        <div>&#9744; Staff logins &amp; Admin Permissions verified</div>
+        <div>&#9744; 3-role test completed (Sup &rarr; Admin &rarr; CEO)</div>
+        <div>&#9744; Print Pack &amp; CSV exports tested</div>
+        <div>&#9744; Owner bookmarks portal URL &amp; recovery email</div>
+      </div>
+      <div class="signoff-grid">
+        <div><div class="sig-line"></div><strong>Handover Date</strong></div>
+        <div><div class="sig-line"></div><strong>Delivered By (Developer)</strong></div>
+        <div><div class="sig-line"></div><strong>Received By (CEO / Owner)</strong></div>
+        <div><div class="sig-line"></div><strong>Admin Representative</strong></div>
+      </div>
+    </div>
+
+    <div style="font-size:7pt; color:var(--muted); text-align:center;">
+      <strong>Operational Reminder:</strong> Scheduled database maintenance windows (e.g. Supabase 06 Jan, 05:00&ndash;07:00) can briefly pause portal access &mdash; avoid live board demos during maintenance.
+    </div>
+
+    <footer class="page-footer">
+      <span>Eight &amp; Eight Construction &bull; Confidential Internal Handover Document</span>
+      <span>Page 2 of 2 (Back) &mdash; File: docs/owner-handover-sheet.html</span>
+    </footer>
+  </section>
+
+</body>
+</html>
