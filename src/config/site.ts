@@ -1,0 +1,27 @@
+export const siteConfig = {
+  name: 'Eight&Eight',
+  tagline: 'Construction & Engineering Management Platform',
+  shortTagline: 'Construction & Engineering',
+  vision: 'One company. One platform. Complete operational visibility.',
+  copyrightYear: 2026,
+  routes: {
+    home: '/',
+    about: '/about',
+    services: '/services',
+    projects: '/projects',
+    team: '/team',
+    careers: '/careers',
+    contact: '/contact',
+    requestQuotation: '/request-quotation',
+    portalLogin: '/portal/login',
+    portalDashboard: '/portal/dashboard',
+  },
+  navItems: [
+    { label: 'About', href: '/about' },
+    { label: 'Services', href: '/services' },
+    { label: 'Projects', href: '/projects' },
+    { label: 'Team', href: '/team' },
+    { label: 'Careers', href: '/careers' },
+    { label: 'Contact', href: '/contact' },
+  ],
+} as const;
