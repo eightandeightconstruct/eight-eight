@@ -35,7 +35,7 @@ function normalizeOptional(value?: string): string | null {
 function revalidatePublicSite(projectSlug?: string | null) {
   revalidatePath('/');
   revalidatePath('/projects');
-  revalidatePath('/projects/[slug]', 'page');
+  revalidatePath('/(website)/projects/[slug]', 'page');
   if (projectSlug) {
     revalidatePath(`/projects/${projectSlug}`);
   }
@@ -43,6 +43,7 @@ function revalidatePublicSite(projectSlug?: string | null) {
   revalidatePath('/team');
   revalidatePath('/about');
   revalidatePath('/portal/website-media');
+  revalidatePath('/portal/public-projects');
 }
 
 function isSafeStoragePath(path: string, placement: string): boolean {
@@ -268,6 +269,7 @@ export async function toggleWebsiteMediaStaffAccessAction(
   }
 
   revalidatePath('/portal/website-media');
+  revalidatePath('/portal/public-projects');
   revalidatePath('/portal/settings/permissions');
   revalidatePath('/portal/dashboard');
   revalidatePath('/portal/audit-logs');

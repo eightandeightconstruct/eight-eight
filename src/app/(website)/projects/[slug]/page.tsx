@@ -51,7 +51,7 @@ async function ProjectDetailGallery({
           <Building2 className="mx-auto size-10 text-brand-navy/50" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">
             No site photos linked to this project yet. Upload photos in Website Media
-            and link them to &ldquo;{title}&rdquo; to display them here.
+            or Public Portfolio and link them to &ldquo;{title}&rdquo; to display them here.
           </p>
         </div>
       </div>
@@ -132,6 +132,11 @@ async function ProjectDetailContent({
         </div>
       </div>
 
+      <div className="max-w-3xl space-y-3">
+        <h2 className="text-xl font-bold">Project Scope</h2>
+        <p className="leading-relaxed text-muted-foreground">{project.description}</p>
+      </div>
+
       <Suspense
         fallback={<div className="ee-glass h-56 animate-pulse rounded-2xl" />}
       >
@@ -141,11 +146,6 @@ async function ProjectDetailContent({
           coverImageUrl={project.cover_image_url}
         />
       </Suspense>
-
-      <div className="max-w-3xl space-y-3">
-        <h2 className="text-xl font-bold">Project Scope</h2>
-        <p className="leading-relaxed text-muted-foreground">{project.description}</p>
-      </div>
     </div>
   );
 }

@@ -9,7 +9,9 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Film,
   Globe,
+  ImagePlus,
   Images,
   Loader2,
   Lock,
@@ -26,6 +28,10 @@ import {
   togglePublicProjectFieldAction,
   updatePublicProjectAction,
 } from '@/features/public-projects/actions';
+import {
+  QuickProjectPhotoUploader,
+  type ProjectPhotoSummary,
+} from '@/features/public-projects/components/quick-project-photo-uploader';
 import type { PublicProjectStatus } from '@/config/company';
 import {
   slugifyProjectTitle,
@@ -44,6 +50,9 @@ interface Props {
   internalProjects?: InternalProjectOption[];
   internalProjectsError?: string | null;
   photoCounts: Record<string, number>;
+  photosBySlug?: Record<string, ProjectPhotoSummary[]>;
+  currentUserId?: string;
+  canManageMedia?: boolean;
   canDelete: boolean;
   setupRequired: boolean;
   setupError: string | null;
@@ -65,18 +74,23 @@ export function PublicProjectsWorkbench({
   internalProjects = [],
   internalProjectsError = null,
   photoCounts,
+  photosBySlug = {},
+  currentUserId = '',
+  canManageMedia = false,
   canDelete,
   setupRequired,
   setupError,
 }: Props) {
   const [items, setItems] = useState<PublicProjectRow[]>(initialItems);
+  const [galleryMap, setGalleryMap] = useState<Record<string, ProjectPhotoSummary[]>>(photosBySlug);
+  const [photoModalItem, setPhotoModalItem] = useState<PublicProjectRow | null>(null);
   const [draftDismissed, setDraftDismissed] = useState(false);
   const [selectedInternalId, setSelectedInternalId] = useState('');
   const [allowInternalPull, setAllowInternalPull] = useState(false);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Create form (prefilled only when user explicitly selects or confirms an internal project)
+  // Create form
   const [title, setTitle] = useState(initialDraft?.title ?? '');
   const [slug, setSlug] = useState(initialDraft?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(false);
@@ -93,7 +107,6 @@ export function PublicProjectsWorkbench({
   const [completionDate, setCompletionDate] = useState('');
   const [description, setDescription] = useState('');
   const [sortOrder, setSortOrder] = useState('0');
-  // Safety default: drafts pulled from internal projects stay hidden until explicitly allowed & published.
   const [isPublished, setIsPublished] = useState(!initialDraft);
   const [featured, setFeatured] = useState(false);
 
@@ -176,7 +189,7 @@ export function PublicProjectsWorkbench({
     setIsPublished(false);
 
     toast.info(
-      'Safe fields loaded as hidden Draft. Add a public summary and check the permission box to save.'
+      'Safe fields loaded as hidden Draft. Add a public summary and tick the permission box to save.'
     );
   }
 
@@ -244,8 +257,8 @@ export function PublicProjectsWorkbench({
     clearCreateForm();
     toast.success(
       res.data.is_published
-        ? 'Public project published.'
-        : 'Saved as hidden draft. Click Publish on the card when ready.'
+        ? 'Public project published. Click Add Photos on its card to upload images.'
+        : 'Saved as hidden draft. Click Add Photos or Publish on its card when ready.'
     );
   }
 
@@ -364,7 +377,7 @@ export function PublicProjectsWorkbench({
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100"
         >
           <Images className="size-3.5" />
-          Upload Photos
+          Open Website Media
         </Link>
       </div>
 
@@ -425,7 +438,6 @@ export function PublicProjectsWorkbench({
           </Link>
         </div>
 
-        {/* Opt-In Internal Project Picker */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
@@ -707,7 +719,10 @@ export function PublicProjectsWorkbench({
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
             const busy = busyId === item.id;
-            const linkedCount = photoCounts[item.slug] ?? 0;
+            const linkedPhotos = galleryMap[item.slug] ?? [];
+            const linkedCount = Math.max(linkedPhotos.length, photoCounts[item.slug] ?? 0);
+            const thumbs = linkedPhotos.slice(0, 4);
+            const overflowCount = Math.max(0, linkedCount - thumbs.length);
 
             return (
               <div
@@ -746,6 +761,36 @@ export function PublicProjectsWorkbench({
                   {item.description}
                 </p>
 
+                {thumbs.length > 0 ? (
+                  <div className="mt-3 grid grid-cols-4 gap-1.5">
+                    {thumbs.map((photo, idx) => (
+                      <div
+                        key={photo.id}
+                        className="relative aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                      >
+                        {photo.media_type === 'video' ? (
+                          <div className="flex size-full items-center justify-center bg-slate-900 text-amber-300">
+                            <Film className="size-4" />
+                          </div>
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={photo.public_url}
+                            alt={photo.title}
+                            className="size-full object-cover"
+                            loading="lazy"
+                          />
+                        )}
+                        {idx === 3 && overflowCount > 0 ? (
+                          <div className="absolute inset-0 flex items-center justify-center bg-slate-900/65 text-xs font-bold text-white">
+                            +{overflowCount}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
                 <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px]">
                   <span className="font-mono text-slate-500">/{item.slug}</span>
                   <Link
@@ -759,6 +804,17 @@ export function PublicProjectsWorkbench({
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+                  {canManageMedia ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setPhotoModalItem(item)}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#C59B27]/50 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-[#0f2342] hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      <ImagePlus className="size-3 text-[#9A7210]" />
+                      Add Photos
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     disabled={busy}
@@ -808,6 +864,63 @@ export function PublicProjectsWorkbench({
           })}
         </div>
       )}
+
+      {photoModalItem ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#0f2342]">
+                  Photos for {photoModalItem.title}
+                </h3>
+                <p className="font-mono text-[10px] text-slate-500">
+                  /projects/{photoModalItem.slug}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPhotoModalItem(null)}
+                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <QuickProjectPhotoUploader
+              key={photoModalItem.slug}
+              projectSlug={photoModalItem.slug}
+              projectTitle={photoModalItem.title}
+              currentUserId={currentUserId}
+              existingPhotos={galleryMap[photoModalItem.slug] ?? []}
+              onUploaded={(added) => {
+                setGalleryMap((prev) => ({
+                  ...prev,
+                  [photoModalItem.slug]: [
+                    ...added,
+                    ...(prev[photoModalItem.slug] ?? []),
+                  ],
+                }));
+              }}
+            />
+
+            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+              <Link
+                href="/portal/website-media"
+                className="font-semibold text-slate-600 hover:text-[#0f2342] hover:underline"
+              >
+                Reorder or delete photos in Website Media
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPhotoModalItem(null)}
+                className="rounded-lg bg-[#0f2342] px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {editing ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eight&amp;Eight — Owner's Handover &amp; Operations Guide</title>
+  <style>
+    :root { --navy: #0b1f3a; --gold: #c59b27; --bg: #f8fafc; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--navy); color: #fff; padding: 36px 24px; border-bottom: 4px solid var(--gold); }
+    header .wrap { max-width: 960px; margin: 0 auto; }
+    header p { margin: 6px 0 0; color: #cbd5e1; font-size: 14px; }
+    main { max-width: 960px; margin: 28px auto 60px; padding: 0 20px; display: grid; gap: 22px; }
+    section { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    h3 { margin: 16px 0 6px; font-size: 14px; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+    ul, ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+    li { margin-bottom: 5px; }
+    .badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .note { background: #f0f9ff; border-left: 4px solid var(--navy); padding: 12px 14px; border-radius: 6px; font-size: 13px; margin-top: 12px; }
+    @media print { body { background: #fff; } section { box-shadow: none; break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="badge">Eight&amp;Eight Construction &amp; Build</div>
+      <h1>Owner&rsquo;s Handover &amp; Operations Guide</h1>
+      <p>Complete reference for the Public Website, Internal Portal, Role Permissions, Delegation, Finance, Projects &amp; Daily Use.</p>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>1. Two Separate Environments</h2>
+      <ul>
+        <li><strong>Public Website (<code>/</code>):</strong> Work, Services, Enquiries, Video Call, and Sign In.</li>
+        <li><strong>Internal Portal (<code>/portal/*</code>):</strong> Private operations, budgets, expenses, staff assignments, field reports, media uploads, and access control.</li>
+      </ul>
+      <div class="note"><strong>Privacy Guarantee:</strong> Budgets, private client names, staff lists, tasks, and field reports <strong>never</strong> appear on the public website automatically. Only items explicitly pulled, approved, and published in Public Portfolio, Website Media, or Testimonials are visible to visitors.</div>
+    </section>
+    <section>
+      <h2>2. Role Access &amp; Restrictions</h2>
+      <table>
+        <thead><tr><th>Module</th><th>CEO (Super Admin)</th><th>Admin</th><th>Site Supervisor</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Public Portfolio</strong></td><td>Full control + Delete</td><td>Create, pull, edit, publish/hide</td><td>No access</td></tr>
+          <tr><td><strong>Testimonials</strong></td><td>CEO Only (Full control)</td><td>No access</td><td>No access</td></tr>
+          <tr><td><strong>Website Media</strong></td><td>Full control + Delegate access</td><td>If granted <code>website.manage_media</code></td><td>If granted <code>website.manage_media</code></td></tr>
+          <tr><td><strong>Internal Projects</strong></td><td>All projects &amp; live budgets</td><td>Operational management</td><td>Assigned sites, reports &amp; expense requests</td></tr>
+          <tr><td><strong>Finance &amp; Invoices</strong></td><td>Full access &amp; approvals</td><td>Granted finance keys only</td><td>Request expenses only (no budgets)</td></tr>
+          <tr><td><strong>Permissions &amp; Audit Logs</strong></td><td>Exclusive CEO control</td><td>No access</td><td>No access</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>3. Daily Workflows</h2>
+      <h3>Showcasing an Ongoing Project (Opt-In)</h3>
+      <ol>
+        <li>Open <strong>Public Portfolio</strong> &rarr; choose a project in <strong>Pull from Internal Project</strong>.</li>
+        <li>Only safe fields copy over (title, slug, location, category, status, start date).</li>
+        <li>Write a public-safe scope summary, tick the permission box, and save.</li>
+      </ol>
+      <h3>Uploading Site Photos</h3>
+      <ul>
+        <li>Click <strong>Add Photos</strong> on any card in <strong>Public Portfolio</strong>, OR use the <strong>Public Showcase Photos</strong> panel inside <strong>/portal/projects/[id]</strong>.</li>
+        <li>Use <strong>Website Media</strong> for Hero Banner, Services, Equipment &amp; Fleet, Team &amp; Culture, or reordering/deleting existing images.</li>
+      </ul>
+      <h3>Moving an Ongoing Build to &ldquo;Last Work&rdquo;</h3>
+      <ul>
+        <li>Click <strong>Edit</strong> in Public Portfolio, change Status from <code>Ongoing</code> to <code>Completed</code>, add the Completion Date, and save. Keep the URL slug locked so photos and testimonials remain linked.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
