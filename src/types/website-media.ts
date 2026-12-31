@@ -2,7 +2,9 @@ import type { UserRole } from '@/types/roles';
 
 export const WEBSITE_MEDIA_BUCKET = 'website-media';
 
-export const WEBSITE_MEDIA_MAX_BYTES = 50 * 1024 * 1024; // 50 MB
+export const WEBSITE_MEDIA_MAX_BYTES = 50 * 1024 * 1024; // 50 MB per file
+
+export const WEBSITE_MEDIA_MAX_BATCH = 20;
 
 export const WEBSITE_MEDIA_PLACEMENTS = [
   'hero',
@@ -16,33 +18,87 @@ export const WEBSITE_MEDIA_PLACEMENTS = [
 export type WebsiteMediaPlacement = (typeof WEBSITE_MEDIA_PLACEMENTS)[number];
 export type WebsiteMediaType = 'image' | 'video';
 
-export const PLACEMENT_META: Record<
-  WebsiteMediaPlacement,
-  { label: string; hint: string }
-> = {
+export interface PlacementMetaInfo {
+  label: string;
+  hint: string;
+  whereShown: string;
+  recommendedCount: string;
+  aspectRatio: string;
+  examples: string[];
+}
+
+export const PLACEMENT_META: Record<WebsiteMediaPlacement, PlacementMetaInfo> = {
   hero: {
     label: 'Hero Banner',
-    hint: 'Full-width background photo or silent looping MP4/WebM on the main homepage.',
+    hint: 'Top Villa showcase photo or silent looping MP4/WebM on the main homepage.',
+    whereShown: 'Homepage top showcase card (Villa tab)',
+    recommendedCount: '1 active (keep 2–3 backups)',
+    aspectRatio: '16:9 landscape',
+    examples: [
+      'Flagship finished villa or office exterior at golden hour',
+      'Clean architectural drone fly-by clip (muted, under 15s)',
+      'Modern concrete and glass facade nearing handover',
+    ],
   },
   gallery: {
     label: 'Site Gallery',
-    hint: 'Shows in the featured showcase strip right below the homepage hero.',
+    hint: 'Live construction progress photos displayed on the homepage and Projects gallery.',
+    whereShown: 'Homepage "From site" & /projects gallery',
+    recommendedCount: '6–20+ photos',
+    aspectRatio: '16:10 or 4:3 landscape',
+    examples: [
+      'Foundation pouring and rebar cage inspection',
+      'Slab formwork, curing, and blockwork progress',
+      'Roofing truss install, plastering, and site walkthroughs',
+    ],
   },
   project: {
     label: 'Project Showcase',
-    hint: 'Shows in the public Projects portfolio showcase and homepage gallery.',
+    hint: 'Link 8–20 photos to a specific project so they display together on that project page.',
+    whereShown: 'Homepage, /projects & linked /projects/[slug]',
+    recommendedCount: '8–20 photos per project',
+    aspectRatio: '16:10 or 4:3 landscape',
+    examples: [
+      'Sequential stages: excavation → structure → facade → handover',
+      'Finished interior spaces, kitchens, lobbies, and lighting',
+      'Short site walkthrough videos linked to the active project',
+    ],
   },
   service: {
     label: 'Services',
-    hint: 'Construction & engineering work photos for service sections.',
+    hint: 'Construction and engineering discipline photos for service sections.',
+    whereShown: '/services page (Service Showcase slot)',
+    recommendedCount: '4–8 photos',
+    aspectRatio: '16:10 landscape',
+    examples: [
+      'Architectural drawings, 3D renders, and structural detailing',
+      'MEP routing: electrical conduits, plumbing, and HVAC ducts',
+      'Turnkey interior finishing, tiling, ceilings, and landscaping',
+    ],
   },
   equipment: {
     label: 'Equipment & Fleet',
-    hint: 'Heavy plant and machinery visuals for homepage/projects showcase.',
+    hint: 'Heavy plant, machinery, and logistics fleet visuals.',
+    whereShown: 'Homepage & /projects filterable gallery',
+    recommendedCount: '4–6 photos',
+    aspectRatio: '16:10 landscape',
+    examples: [
+      'Excavators, concrete pumps, mixers, and cranes on site',
+      'Scaffolding systems, steel props, and surveying gear',
+      'Branded site vehicles and material delivery trucks',
+    ],
   },
   team: {
     label: 'Team & Culture',
-    hint: 'Site leadership, engineers, and safety briefing photography.',
+    hint: 'Site leadership, engineers, safety briefings, and handover moments.',
+    whereShown: '/team & /about pages (Team Showcase slot)',
+    recommendedCount: '4–8 photos',
+    aspectRatio: '4:3 or 16:10 landscape',
+    examples: [
+      'Engineers reviewing blueprints wearing full PPE',
+      'Morning toolbox talks and HSE safety briefings',
+      'Key handover photos and team portraits on completed sites',
+    ],
   },
 };
 

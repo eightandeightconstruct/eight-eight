@@ -216,3 +216,377 @@ html {
   content-visibility: auto;
   contain-intrinsic-size: auto 520px;
 }
+
+/* Eight&Eight Glass Protocol Design System */
+.public-site {
+  position: relative;
+  background-color: #faf9f6;
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(197, 155, 39, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 14%, rgba(11, 31, 58, 0.08) 0%, transparent 44%),
+    radial-gradient(circle at 50% 82%, rgba(197, 155, 39, 0.07) 0%, transparent 48%);
+  overflow-x: clip;
+}
+
+.public-site .ee-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 34px -18px rgba(11, 31, 58, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.public-site .ee-glass-strong {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow:
+    0 18px 46px -22px rgba(11, 31, 58, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.public-site .ee-glass-pill {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 14px 34px -16px rgba(11, 31, 58, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.public-site .ee-glass-dark {
+  background: rgba(11, 20, 32, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 48px -22px rgba(4, 10, 20, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@keyframes eeFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes eeFloatAlt {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes eeFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0px); }
+}
+
+@keyframes eeDrawLine {
+  from { stroke-dashoffset: 1200; opacity: 0.25; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes eePulseGlow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+@keyframes eeKenBurns {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.07) translate3d(-1%, -0.5%, 0); }
+}
+
+@keyframes eeOrbDrift {
+  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+  50% { transform: translate3d(18px, -14px, 0px) scale(1.06); }
+}
+
+.public-site .ee-float {
+  animation: eeFloatSlow 5.8s ease-in-out infinite;
+}
+
+.public-site .ee-float-delayed {
+  animation: eeFloatAlt 6.8s ease-in-out infinite 0.8s;
+}
+
+.public-site .ee-reveal {
+  animation: eeFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.public-site .ee-reveal-d1 { animation-delay: 0.07s; }
+.public-site .ee-reveal-d2 { animation-delay: 0.14s; }
+.public-site .ee-reveal-d3 { animation-delay: 0.22s; }
+
+.public-site .ee-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: eeDrawLine 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.public-site .ee-draw-d1 { animation-delay: 0.2s; }
+.public-site .ee-draw-d2 { animation-delay: 0.45s; }
+.public-site .ee-draw-d3 { animation-delay: 0.72s; }
+
+.public-site .ee-pulse-dot {
+  animation: eePulseGlow 2.4s ease-in-out infinite;
+}
+
+.public-site .ee-kenburns {
+  animation: eeKenBurns 18s ease-in-out infinite;
+}
+
+.public-site .ee-orb {
+  animation: eeOrbDrift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site .ee-float,
+  .public-site .ee-float-delayed,
+  .public-site .ee-reveal,
+  .public-site .ee-draw,
+  .public-site .ee-pulse-dot,
+  .public-site .ee-kenburns,
+  .public-site .ee-orb {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.public-site header .ee-glass-strong {
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+}
+/* Eight&Eight Glass Protocol Design System END */
+
+/* Eight&Eight Portal Glass Protocol */
+body.ee-portal {
+  background-color: #faf9f6 !important;
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(197, 155, 39, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(11, 31, 58, 0.08) 0%, transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(197, 155, 39, 0.07) 0%, transparent 50%);
+  background-attachment: fixed;
+  overflow-x: clip;
+}
+
+@keyframes eePortalOrb {
+  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+  50% { transform: translate3d(16px, -12px, 0px) scale(1.05); }
+}
+
+@keyframes eePortalFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0px); }
+}
+
+body.ee-portal .ee-portal-orb {
+  animation: eePortalOrb 16s ease-in-out infinite;
+}
+
+body.ee-portal header {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow:
+    0 12px 32px -18px rgba(11, 31, 58, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+@media (max-width: 767px) {
+  body.ee-portal header {
+    margin: 0.5rem 0.625rem 0;
+    width: calc(100% - 1.25rem);
+    border-radius: 1.5rem;
+    top: 0.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  body.ee-portal header {
+    border-bottom-left-radius: 1.25rem;
+    border-bottom-right-radius: 1.25rem;
+  }
+}
+
+body.ee-portal aside {
+  background: rgba(11, 31, 58, 0.97) !important;
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 12px 0 36px -28px rgba(11, 31, 58, 0.16);
+}
+
+@media (max-width: 767px) {
+  body.ee-portal nav.fixed.bottom-0,
+  body.ee-portal div.fixed.bottom-0 > nav {
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    border-radius: 9999px !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    box-shadow:
+      0 16px 38px -14px rgba(11, 31, 58, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    padding-bottom: 0.25rem !important;
+  }
+
+  body.ee-portal main {
+    padding-bottom: 6rem !important;
+  }
+}
+
+body.ee-portal main > * {
+  animation: eePortalFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.ee-portal main .rounded-xl.bg-white,
+body.ee-portal main .rounded-2xl.bg-white,
+body.ee-portal main .rounded-3xl.bg-white,
+body.ee-portal main .rounded-xl.bg-card,
+body.ee-portal main .rounded-2xl.bg-card {
+  background-color: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow:
+    0 14px 36px -22px rgba(11, 31, 58, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+body.ee-portal main .rounded-2xl.bg-brand-navy,
+body.ee-portal main .rounded-3xl.bg-brand-navy,
+body.ee-portal main .rounded-xl.bg-brand-navy {
+  background: linear-gradient(145deg, #0e1318 0%, #16263c 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    0 20px 44px -22px rgba(6, 12, 22, 0.55),
+    inset 0 1px 0 rgba(197, 155, 39, 0.28);
+}
+
+body.ee-portal header button,
+body.ee-portal header a[href] {
+  border-radius: 9999px;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+body.ee-portal main button:not([role="checkbox"]):not([role="switch"]) {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+body.ee-portal main button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+body.ee-portal main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.ee-portal main select,
+body.ee-portal main textarea {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  body.ee-portal main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  body.ee-portal main select,
+  body.ee-portal main textarea {
+    font-size: 0.875rem;
+  }
+}
+
+body.ee-portal main select option,
+body.ee-portal [role="dialog"],
+body.ee-portal [role="listbox"],
+body.ee-portal [data-radix-popper-content-wrapper] > * {
+  background-color: #ffffff !important;
+}
+
+body.ee-portal main table {
+  border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ee-portal .ee-portal-orb,
+  body.ee-portal main > * {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+/* Eight&Eight Portal Glass Protocol END */
+
+/* EE-PILLARS-DESIGN-START */
+.ee-pillars-styled [class*="grid-cols-4"] > * {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(14, 19, 24, 0.08);
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(197, 155, 39, 0.14), transparent 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 249, 251, 0.94) 100%);
+  box-shadow:
+    0 12px 28px -20px rgba(14, 19, 24, 0.28),
+    0 2px 6px rgba(14, 19, 24, 0.04);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > *::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #c59b27 0%, #ebd078 100%);
+  pointer-events: none;
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(2) {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(15, 35, 66, 0.11), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(245, 248, 252, 0.95) 100%);
+}
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(2)::before {
+  background: linear-gradient(90deg, #0e1318 0%, #2b5086 100%);
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(3) {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(180, 130, 24, 0.15), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(251, 248, 242, 0.95) 100%);
+}
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(3)::before {
+  background: linear-gradient(90deg, #9a7210 0%, #e0b94b 100%);
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(4) {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(15, 118, 110, 0.12), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 249, 248, 0.95) 100%);
+}
+.ee-pillars-styled [class*="grid-cols-4"] > *:nth-child(4)::before {
+  background: linear-gradient(90deg, #0f766e 0%, #0e1318 100%);
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > *:hover {
+  transform: translateY(-4px);
+  border-color: rgba(197, 155, 39, 0.45);
+  box-shadow:
+    0 20px 38px -20px rgba(14, 19, 24, 0.34),
+    0 4px 12px rgba(197, 155, 39, 0.12);
+}
+
+.ee-pillars-styled [class*="grid-cols-4"] > * svg:first-of-type {
+  color: #0e1318;
+}
+/* EE-PILLARS-DESIGN-END */

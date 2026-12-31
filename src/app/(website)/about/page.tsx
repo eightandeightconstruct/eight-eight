@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { TeamMediaShowcase } from '@/components/website/website-media-slots';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -216,6 +218,10 @@ export default function AboutPage() {
             })}
           </div>
         </section>
+
+        <Suspense fallback={null}>
+          <TeamMediaShowcase />
+        </Suspense>
       </div>
     </div>
   );

@@ -1,10 +1,14 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
+  AlertCircle,
+  BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   Eye,
   EyeOff,
@@ -13,6 +17,7 @@ import {
   Loader2,
   Lock,
   Pencil,
+  RotateCcw,
   ShieldCheck,
   Star,
   Trash2,
@@ -36,6 +41,7 @@ import { ROLE_LABELS } from '@/types/roles';
 import {
   PLACEMENT_META,
   WEBSITE_MEDIA_BUCKET,
+  WEBSITE_MEDIA_MAX_BATCH,
   WEBSITE_MEDIA_MAX_BYTES,
   WEBSITE_MEDIA_PLACEMENTS,
   type MediaAccessStaffRow,
@@ -62,6 +68,62 @@ function getSafeExtension(file: File): string {
   return map[file.type] ?? 'bin';
 }
 
+function cleanFileTitle(name: string): string {
+  return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 100) || 'Site Media';
+}
+
+async function optimizeImageIfNeeded(file: File, enabled: boolean): Promise<File> {
+  if (!enabled) return file;
+  if (file.type === 'image/avif' || file.type.startsWith('video/')) return file;
+  if (file.size <= 450 * 1024) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    try {
+      const maxDim = 1920;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size <= 1200 * 1024) return file;
+
+      const targetW = Math.max(1, Math.round(bitmap.width * scale));
+      const targetH = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+      const targetMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+      const targetExt = targetMime === 'image/webp' ? 'webp' : 'jpg';
+      const quality = targetMime === 'image/webp' ? 0.84 : 0.82;
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, targetMime, quality)
+      );
+      if (!blob || blob.size >= file.size) return file;
+
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+      return new File([blob], `${baseName}.${targetExt}`, { type: targetMime });
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    return file;
+  }
+}
+
+type QueueStatus = 'queued' | 'optimizing' | 'uploading' | 'saving' | 'done' | 'error';
+
+interface QueuedMediaFile {
+  localId: string;
+  file: File;
+  previewUrl: string;
+  isVideo: boolean;
+  title: string;
+  customTitle: boolean;
+  status: QueueStatus;
+  errorMsg: string | null;
+}
+
 interface Props {
   initialItems: WebsiteMediaItem[];
   projectOptions: Array<{ slug: string; title: string }>;
@@ -82,24 +144,32 @@ export function WebsiteMediaWorkbench({
   const [items, setItems] = useState<WebsiteMediaItem[]>(initialItems);
   const [filterPlacement, setFilterPlacement] = useState<'all' | WebsiteMediaPlacement>('all');
   const [filterStaffId, setFilterStaffId] = useState<string>('all');
+  const [filterProjectSlug, setFilterProjectSlug] = useState<string>('all');
+  const [showGuide, setShowGuide] = useState(true);
 
   // CEO Staff Access Control state
   const [accessRows, setAccessRows] = useState<MediaAccessStaffRow[]>(initialAccessRows);
   const [busyAccessId, setBusyAccessId] = useState<string | null>(null);
 
-  // Upload form state
+  // Batch Upload form state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [title, setTitle] = useState('');
+  const [queue, setQueue] = useState<QueuedMediaFile[]>([]);
+  const queueRef = useRef<QueuedMediaFile[]>([]);
+  queueRef.current = queue;
+  const [dragActive, setDragActive] = useState(false);
+
+  const [titlePrefix, setTitlePrefix] = useState('');
   const [caption, setCaption] = useState('');
   const [altText, setAltText] = useState('');
-  const [placement, setPlacement] = useState<WebsiteMediaPlacement>('hero');
+  const [placement, setPlacement] = useState<WebsiteMediaPlacement>('project');
   const [projectSlug, setProjectSlug] = useState('');
   const [assignedStaffId, setAssignedStaffId] = useState<string>(currentUserId);
   const [sortOrder, setSortOrder] = useState('0');
   const [isPublished, setIsPublished] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
+  const [autoCompress, setAutoCompress] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
 
   // Edit modal state
   const [editing, setEditing] = useState<WebsiteMediaItem | null>(null);
@@ -116,6 +186,14 @@ export function WebsiteMediaWorkbench({
 
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      for (const entry of queueRef.current) {
+        URL.revokeObjectURL(entry.previewUrl);
+      }
+    };
+  }, []);
+
   const staffNameMap = useMemo(() => {
     const map = new Map<string, string>();
     for (const s of staffOptions) {
@@ -123,6 +201,14 @@ export function WebsiteMediaWorkbench({
     }
     return map;
   }, [staffOptions]);
+
+  const projectNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of projectOptions) {
+      map.set(p.slug, p.title);
+    }
+    return map;
+  }, [projectOptions]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -133,9 +219,16 @@ export function WebsiteMediaWorkbench({
         const ownerId = item.assigned_staff_id ?? item.uploaded_by ?? '';
         if (ownerId !== filterStaffId) return false;
       }
+      if (filterProjectSlug !== 'all') {
+        if (filterProjectSlug === '__none__') {
+          if (item.project_slug) return false;
+        } else if (item.project_slug !== filterProjectSlug) {
+          return false;
+        }
+      }
       return true;
     });
-  }, [items, filterPlacement, filterStaffId]);
+  }, [items, filterPlacement, filterStaffId, filterProjectSlug]);
 
   const counts = useMemo(() => {
     return {
@@ -145,6 +238,9 @@ export function WebsiteMediaWorkbench({
       delegated: accessRows.filter((r) => r.hasAccess).length,
     };
   }, [items, accessRows]);
+
+  const pendingQueueCount = queue.filter((q) => q.status === 'queued' || q.status === 'error').length;
+  const failedQueueCount = queue.filter((q) => q.status === 'error').length;
 
   async function handleToggleStaffAccess(row: MediaAccessStaffRow) {
     const nextValue = !row.hasAccess;
@@ -170,99 +266,269 @@ export function WebsiteMediaWorkbench({
     );
   }
 
-  function onFilePicked(file: File | null) {
-    if (!file) {
-      setSelectedFile(null);
+  function addFilesToQueue(fileList: FileList | File[] | null) {
+    if (!fileList || fileList.length === 0) return;
+    const incoming = Array.from(fileList);
+    const currentCount = queue.length;
+    const availableSlots = WEBSITE_MEDIA_MAX_BATCH - currentCount;
+
+    if (availableSlots <= 0) {
+      toast.error(`Maximum ${WEBSITE_MEDIA_MAX_BATCH} files per batch. Upload or clear the queue first.`);
       return;
     }
-    if (!ALL_ALLOWED_MEDIA_MIMES.includes(file.type)) {
-      toast.error('Unsupported file type. Use JPG, PNG, WebP, AVIF, MP4, or WebM.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
+
+    const accepted: QueuedMediaFile[] = [];
+    const skipped: string[] = [];
+
+    for (const file of incoming) {
+      if (accepted.length >= availableSlots) {
+        skipped.push(`${file.name} (batch limit ${WEBSITE_MEDIA_MAX_BATCH})`);
+        continue;
+      }
+      if (!ALL_ALLOWED_MEDIA_MIMES.includes(file.type)) {
+        skipped.push(`${file.name} (unsupported type)`);
+        continue;
+      }
+      if (file.size > WEBSITE_MEDIA_MAX_BYTES) {
+        skipped.push(`${file.name} (over 50 MB)`);
+        continue;
+      }
+      accepted.push({
+        localId: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+        isVideo: (ALLOWED_VIDEO_MIMES as readonly string[]).includes(file.type),
+        title: cleanFileTitle(file.name),
+        customTitle: false,
+        status: 'queued',
+        errorMsg: null,
+      });
     }
-    if (file.size > WEBSITE_MEDIA_MAX_BYTES) {
-      toast.error('File exceeds the 50 MB limit. Compress it before uploading.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
+
+    if (accepted.length > 0) {
+      setQueue((prev) => [...prev, ...accepted]);
+      toast.success(`Added ${accepted.length} file${accepted.length === 1 ? '' : 's'} to upload queue.`);
     }
-    setSelectedFile(file);
-    if (!title.trim()) {
-      const cleaned = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      setTitle(cleaned.slice(0, 100));
+    if (skipped.length > 0) {
+      toast.error(`Skipped ${skipped.length}: ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? '…' : ''}`);
     }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  async function handleUpload(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedFile) {
-      toast.error('Choose an image or video file first.');
+  function removeQueuedFile(localId: string) {
+    setQueue((prev) => {
+      const target = prev.find((q) => q.localId === localId);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((q) => q.localId !== localId);
+    });
+  }
+
+  function clearQueue() {
+    if (uploading) return;
+    for (const q of queue) URL.revokeObjectURL(q.previewUrl);
+    setQueue([]);
+    setUploadProgress({ current: 0, total: 0 });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  function updateQueuedTitle(localId: string, nextTitle: string) {
+    setQueue((prev) =>
+      prev.map((q) =>
+        q.localId === localId ? { ...q, title: nextTitle, customTitle: true } : q
+      )
+    );
+  }
+
+  function applyPrefixToQueue() {
+    const prefix = titlePrefix.trim();
+    if (!prefix) {
+      toast.error('Type a Batch Title Prefix first.');
       return;
     }
-    if (title.trim().length < 2) {
-      toast.error('Enter a short title (at least 2 characters).');
+    setQueue((prev) => {
+      const single = prev.length === 1;
+      return prev.map((q, idx) =>
+        q.status === 'done'
+          ? q
+          : {
+              ...q,
+              title: single ? prefix : `${prefix} — ${String(idx + 1).padStart(2, '0')}`,
+              customTitle: true,
+            }
+      );
+    });
+    toast.success('Applied prefix to queued items.');
+  }
+
+  async function runQueueUpload(onlyFailed = false) {
+    const targets = queue.filter((q) =>
+      onlyFailed ? q.status === 'error' : q.status === 'queued' || q.status === 'error'
+    );
+    if (targets.length === 0) {
+      toast.error('Choose one or more images or videos first.');
       return;
     }
 
     setUploading(true);
+    setUploadProgress({ current: 0, total: targets.length });
     const supabase = createBrowserClient();
-    const ext = getSafeExtension(selectedFile);
-    const randomPart = Math.random().toString(36).slice(2, 10);
-    const storagePath = `${placement}/${Date.now()}-${randomPart}.${ext}`;
-    const isVideo = (ALLOWED_VIDEO_MIMES as readonly string[]).includes(selectedFile.type);
+    const parsedBaseSort = Number.parseInt(sortOrder, 10);
+    const baseSort = Number.isFinite(parsedBaseSort) ? parsedBaseSort : 0;
+    const prefixTrimmed = titlePrefix.trim();
+    const singleFileBatch = queue.length === 1;
+
+    let succeeded = 0;
+    let failed = 0;
+    const insertedItems: WebsiteMediaItem[] = [];
 
     try {
-      const { error: uploadErr } = await supabase.storage
-        .from(WEBSITE_MEDIA_BUCKET)
-        .upload(storagePath, selectedFile, {
-          contentType: selectedFile.type,
-          upsert: false,
-          cacheControl: '31536000',
+      for (let i = 0; i < targets.length; i++) {
+        const entry = targets[i];
+        if (!entry) continue;
+
+        const queueIndex = queue.findIndex((q) => q.localId === entry.localId);
+        const displayIndex = queueIndex >= 0 ? queueIndex : i;
+
+        let finalTitle = entry.title.trim();
+        if (!entry.customTitle && prefixTrimmed) {
+          finalTitle = singleFileBatch
+            ? prefixTrimmed
+            : `${prefixTrimmed} — ${String(displayIndex + 1).padStart(2, '0')}`;
+        }
+        if (finalTitle.length < 2) {
+          finalTitle = cleanFileTitle(entry.file.name);
+        }
+
+        const effectiveAlt =
+          altText.trim().length > 0
+            ? singleFileBatch
+              ? altText.trim()
+              : `${altText.trim()} (${displayIndex + 1})`
+            : finalTitle;
+
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === entry.localId
+              ? { ...q, status: 'optimizing', errorMsg: null }
+              : q
+          )
+        );
+
+        const preparedFile = await optimizeImageIfNeeded(entry.file, autoCompress);
+        const ext = getSafeExtension(preparedFile);
+        const randomPart = Math.random().toString(36).slice(2, 9);
+        const storagePath = `${placement}/${Date.now()}-${displayIndex}-${randomPart}.${ext}`;
+        const isVideo = (ALLOWED_VIDEO_MIMES as readonly string[]).includes(preparedFile.type);
+
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === entry.localId ? { ...q, status: 'uploading' } : q
+          )
+        );
+
+        const { error: uploadErr } = await supabase.storage
+          .from(WEBSITE_MEDIA_BUCKET)
+          .upload(storagePath, preparedFile, {
+            contentType: preparedFile.type,
+            upsert: false,
+            cacheControl: '31536000',
+          });
+
+        if (uploadErr) {
+          failed += 1;
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.localId === entry.localId
+                ? { ...q, status: 'error', errorMsg: uploadErr.message }
+                : q
+            )
+          );
+          setUploadProgress({ current: i + 1, total: targets.length });
+          continue;
+        }
+
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === entry.localId ? { ...q, status: 'saving' } : q
+          )
+        );
+
+        const res = await createWebsiteMediaRecordAction({
+          title: finalTitle.slice(0, 120),
+          caption: caption.trim(),
+          altText: effectiveAlt.slice(0, 180),
+          placement,
+          mediaType: isVideo ? 'video' : 'image',
+          storagePath,
+          fileName: preparedFile.name,
+          mimeType: preparedFile.type,
+          sizeBytes: preparedFile.size,
+          sortOrder: baseSort + displayIndex,
+          isPublished,
+          isFeatured,
+          projectSlug: projectSlug || '',
+          assignedStaffId: assignedStaffId || currentUserId,
         });
 
-      if (uploadErr) {
-        toast.error(`Upload failed: ${uploadErr.message}`);
-        return;
+        if (!res.ok || !res.data) {
+          await supabase.storage.from(WEBSITE_MEDIA_BUCKET).remove([storagePath]);
+          failed += 1;
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.localId === entry.localId
+                ? {
+                    ...q,
+                    status: 'error',
+                    errorMsg: res.error ?? 'Could not save metadata.',
+                  }
+                : q
+            )
+          );
+        } else {
+          succeeded += 1;
+          insertedItems.push(res.data);
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.localId === entry.localId
+                ? { ...q, status: 'done', title: finalTitle, errorMsg: null }
+                : q
+            )
+          );
+        }
+
+        setUploadProgress({ current: i + 1, total: targets.length });
       }
 
-      const parsedSort = Number.parseInt(sortOrder, 10);
-      const res = await createWebsiteMediaRecordAction({
-        title: title.trim(),
-        caption: caption.trim(),
-        altText: altText.trim(),
-        placement,
-        mediaType: isVideo ? 'video' : 'image',
-        storagePath,
-        fileName: selectedFile.name,
-        mimeType: selectedFile.type,
-        sizeBytes: selectedFile.size,
-        sortOrder: Number.isFinite(parsedSort) ? parsedSort : 0,
-        isPublished,
-        isFeatured,
-        projectSlug: projectSlug || '',
-        assignedStaffId: assignedStaffId || currentUserId,
-      });
-
-      if (!res.ok || !res.data) {
-        await supabase.storage.from(WEBSITE_MEDIA_BUCKET).remove([storagePath]);
-        toast.error(res.error ?? 'Could not save media metadata.');
-        return;
+      if (insertedItems.length > 0) {
+        setItems((prev) => [...insertedItems.reverse(), ...prev]);
       }
 
-      setItems((prev) => [res.data!, ...prev]);
-      setSelectedFile(null);
-      setTitle('');
-      setCaption('');
-      setAltText('');
-      setProjectSlug('');
-      setAssignedStaffId(currentUserId);
-      setSortOrder('0');
-      setIsFeatured(false);
-      setIsPublished(true);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      toast.success('Media uploaded and updated on the public website.');
+      if (failed === 0 && succeeded > 0) {
+        toast.success(
+          `Uploaded ${succeeded} item${succeeded === 1 ? '' : 's'} live to the public website.`
+        );
+        // Clear finished queue automatically & reset batch inputs slightly
+        setQueue((prev) => {
+          for (const q of prev) URL.revokeObjectURL(q.previewUrl);
+          return [];
+        });
+        setTitlePrefix('');
+        setCaption('');
+        setAltText('');
+        setSortOrder(String(baseSort + targets.length));
+      } else if (succeeded > 0 && failed > 0) {
+        toast.warning(`Uploaded ${succeeded} item(s). ${failed} failed — click Retry Failed.`);
+      } else {
+        toast.error('Upload failed. Check errors on the queued items.');
+      }
     } finally {
       setUploading(false);
     }
+  }
+
+  async function handleUploadSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await runQueueUpload(false);
   }
 
   async function handleToggle(
@@ -396,6 +662,74 @@ export function WebsiteMediaWorkbench({
         </div>
       </div>
 
+      {/* Collapsible Content Checklist */}
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <button
+          type="button"
+          onClick={() => setShowGuide((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
+        >
+          <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <BookOpen className="size-4 text-[#9A7210]" />
+            What Media to Post — 6 Placement Checklist
+          </span>
+          {showGuide ? (
+            <ChevronUp className="size-4 text-slate-500" />
+          ) : (
+            <ChevronDown className="size-4 text-slate-500" />
+          )}
+        </button>
+
+        {showGuide ? (
+          <div className="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-3">
+            {WEBSITE_MEDIA_PLACEMENTS.map((key) => {
+              const meta = PLACEMENT_META[key];
+              const count = items.filter((i) => i.placement === key && i.is_published).length;
+              return (
+                <div
+                  key={key}
+                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0f2342]">{meta.label}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        count > 0
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {count} live
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-700">
+                    {meta.whereShown}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {meta.recommendedCount} &middot; {meta.aspectRatio}
+                  </p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
+                    {meta.examples.map((ex) => (
+                      <li key={ex}>{ex}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPlacement(key);
+                      fileInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }}
+                    className="mt-auto pt-2 text-left text-[11px] font-semibold text-[#9A7210] hover:underline"
+                  >
+                    Select &ldquo;{meta.label}&rdquo; for upload &rarr;
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </section>
+
       {/* CEO-only Staff Access Control Panel */}
       {isCeo ? (
         <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm">
@@ -471,19 +805,19 @@ export function WebsiteMediaWorkbench({
         </section>
       ) : null}
 
-      {/* Upload Form */}
+      {/* Multi-File Batch Upload Form */}
       <form
-        onSubmit={handleUpload}
+        onSubmit={handleUploadSubmit}
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <Upload className="size-4 text-slate-700" />
-              Upload Photo or Video to Public Website
+              Upload Photos or Videos (Up to {WEBSITE_MEDIA_MAX_BATCH} at Once)
             </h2>
             <p className="text-xs text-slate-500">
-              Accepts JPG, PNG, WebP, AVIF, MP4, or WebM up to 50 MB. Files go straight to the public <code>website-media</code> bucket.
+              Select or drop multiple JPG, PNG, WebP, AVIF, MP4, or WebM files (50 MB max each). Uploads sequentially straight to Supabase so large batches stay reliable.
             </p>
           </div>
           <Link
@@ -496,46 +830,47 @@ export function WebsiteMediaWorkbench({
           </Link>
         </div>
 
+        {/* Drag & Drop Picker */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!uploading) setDragActive(true);
+          }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragActive(false);
+            if (!uploading) addFilesToQueue(e.dataTransfer.files);
+          }}
+          className={`rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
+            dragActive
+              ? 'border-[#C59B27] bg-amber-50/70'
+              : 'border-slate-300 bg-slate-50/80'
+          }`}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            disabled={uploading}
+            accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"
+            onChange={(e) => addFilesToQueue(e.target.files)}
+            className="mx-auto block w-full max-w-md cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#0f2342] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800 disabled:opacity-50"
+          />
+          <p className="mt-2 text-[11px] text-slate-500">
+            Drag &amp; drop up to {WEBSITE_MEDIA_MAX_BATCH} files here, or hold Ctrl / Shift to select multiple photos for a current project.
+          </p>
+        </div>
+
+        {/* Batch Metadata Controls */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="lg:col-span-3">
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Choose File (Image or Video)
-            </label>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"
-              onChange={(e) => onFilePicked(e.target.files?.[0] ?? null)}
-              className="block w-full cursor-pointer rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#0f2342] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800"
-            />
-            {selectedFile ? (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-700">
-                <CheckCircle2 className="size-3.5" />
-                Ready: <strong>{selectedFile.name}</strong> ({formatBytes(selectedFile.size)})
-              </p>
-            ) : null}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Title *
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Arrival Float Bridge Pouring"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-            />
-          </div>
-
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
               Website Placement *
             </label>
             <select
               value={placement}
+              disabled={uploading}
               onChange={(e) => setPlacement(e.target.value as WebsiteMediaPlacement)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
@@ -546,8 +881,27 @@ export function WebsiteMediaWorkbench({
               ))}
             </select>
             <p className="mt-1 text-[11px] text-slate-500">
-              {PLACEMENT_META[placement].hint}
+              {PLACEMENT_META[placement].whereShown}
             </p>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Link All to Project (recommended for batches)
+            </label>
+            <select
+              value={projectSlug}
+              disabled={uploading}
+              onChange={(e) => setProjectSlug(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+            >
+              <option value="">None (general gallery)</option>
+              {projectOptions.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -556,6 +910,7 @@ export function WebsiteMediaWorkbench({
             </label>
             <select
               value={assignedStaffId}
+              disabled={uploading}
               onChange={(e) => setAssignedStaffId(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
             >
@@ -569,97 +924,241 @@ export function WebsiteMediaWorkbench({
 
           <div className="md:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Caption (optional, shown on gallery cards)
+              Batch Title Prefix (optional — auto-numbers queue as 01, 02, 03…)
             </label>
-            <input
-              type="text"
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="e.g. Structural slab curing at Victoria Island site"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                disabled={uploading}
+                value={titlePrefix}
+                onChange={(e) => setTitlePrefix(e.target.value)}
+                placeholder="e.g. Victoria Island Slab Pour — Dec 2026"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+              />
+              {queue.length > 0 ? (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={applyPrefixToQueue}
+                  className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Apply
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Sort Order (lower shows first)
+              Starting Sort Order (auto +1 each)
             </label>
             <input
               type="number"
+              disabled={uploading}
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
             />
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Link to Project (optional)
-            </label>
-            <select
-              value={projectSlug}
-              onChange={(e) => setProjectSlug(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-            >
-              <option value="">None</option>
-              {projectOptions.map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Alt Text (accessibility / SEO)
+              Shared Caption (optional)
             </label>
             <input
               type="text"
-              value={altText}
-              onChange={(e) => setAltText(e.target.value)}
-              placeholder="Defaults to title if blank"
+              disabled={uploading}
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              placeholder="e.g. First-floor concrete pour and site engineer inspection"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-5 text-xs font-medium text-slate-700">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Alt Text (defaults to each title)
+            </label>
+            <input
+              type="text"
+              disabled={uploading}
+              value={altText}
+              onChange={(e) => setAltText(e.target.value)}
+              placeholder="Optional accessibility label"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-700 lg:col-span-3">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={isPublished}
+                disabled={uploading}
                 onChange={(e) => setIsPublished(e.target.checked)}
                 className="rounded border-slate-300"
               />
-              Publish live
+              Publish live immediately
             </label>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={isFeatured}
+                disabled={uploading}
                 onChange={(e) => setIsFeatured(e.target.checked)}
                 className="rounded border-slate-300"
               />
-              Featured
+              Mark as Featured
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={autoCompress}
+                disabled={uploading}
+                onChange={(e) => setAutoCompress(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Auto-compress large photos (max 1920px, faster mobile loading)
             </label>
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-slate-100 pt-3">
+        {/* Queued Files Preview Grid */}
+        {queue.length > 0 ? (
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-slate-800">
+                Queue: {queue.length} / {WEBSITE_MEDIA_MAX_BATCH} selected
+                {uploading ? ` — Processing ${uploadProgress.current} of ${uploadProgress.total}` : ''}
+              </p>
+              {!uploading ? (
+                <button
+                  type="button"
+                  onClick={clearQueue}
+                  className="text-xs font-semibold text-red-700 hover:underline"
+                >
+                  Clear queue
+                </button>
+              ) : null}
+            </div>
+
+            {uploading && uploadProgress.total > 0 ? (
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full bg-[#0f2342] transition-all duration-300"
+                  style={{
+                    width: `${Math.round((uploadProgress.current / uploadProgress.total) * 100)}%`,
+                  }}
+                />
+              </div>
+            ) : null}
+
+            <div className="grid max-h-[380px] gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+              {queue.map((entry, idx) => (
+                <div
+                  key={entry.localId}
+                  className="flex gap-2.5 rounded-xl border border-slate-200 bg-white p-2"
+                >
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-slate-900">
+                    {entry.isVideo ? (
+                      <video
+                        src={entry.previewUrl}
+                        muted
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.previewUrl}
+                        alt={entry.title}
+                        className="size-full object-cover"
+                      />
+                    )}
+                    <span className="absolute top-0.5 left-0.5 rounded bg-black/70 px-1 font-mono text-[9px] text-white">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <input
+                      type="text"
+                      value={entry.title}
+                      disabled={uploading || entry.status === 'done'}
+                      onChange={(e) => updateQueuedTitle(entry.localId, e.target.value)}
+                      className="w-full rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-900"
+                    />
+                    <div className="flex items-center justify-between gap-1 text-[10px]">
+                      <span className="truncate text-slate-400">
+                        {formatBytes(entry.file.size)}
+                      </span>
+                      {entry.status === 'queued' ? (
+                        <span className="font-semibold text-slate-500">Queued</span>
+                      ) : entry.status === 'optimizing' ? (
+                        <span className="font-semibold text-amber-700">Optimizing…</span>
+                      ) : entry.status === 'uploading' ? (
+                        <span className="font-semibold text-blue-700">Uploading…</span>
+                      ) : entry.status === 'saving' ? (
+                        <span className="font-semibold text-indigo-700">Saving…</span>
+                      ) : entry.status === 'done' ? (
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
+                          <CheckCircle2 className="size-3" /> Done
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-red-700">
+                          <AlertCircle className="size-3" /> Failed
+                        </span>
+                      )}
+                    </div>
+                    {entry.errorMsg ? (
+                      <p className="truncate text-[10px] text-red-600" title={entry.errorMsg}>
+                        {entry.errorMsg}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {!uploading && entry.status !== 'done' ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove ${entry.file.name}`}
+                      onClick={() => removeQueuedFile(entry.localId)}
+                      className="self-start rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          {failedQueueCount > 0 && !uploading ? (
+            <button
+              type="button"
+              onClick={() => runQueueUpload(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              <RotateCcw className="size-3.5" />
+              Retry Failed ({failedQueueCount})
+            </button>
+          ) : null}
           <button
             type="submit"
-            disabled={uploading || !selectedFile}
+            disabled={uploading || pendingQueueCount === 0}
             className="inline-flex items-center gap-2 rounded-lg bg-[#0f2342] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {uploading ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" />
-                Uploading...
+                Uploading {uploadProgress.current}/{uploadProgress.total}...
               </>
             ) : (
               <>
                 <Upload className="size-3.5" />
-                Upload to Website
+                {pendingQueueCount > 1
+                  ? `Upload ${pendingQueueCount} Files to Website`
+                  : 'Upload to Website'}
               </>
             )}
           </button>
@@ -699,25 +1198,42 @@ export function WebsiteMediaWorkbench({
           })}
         </div>
 
-        <select
-          aria-label="Filter by responsible staff"
-          value={filterStaffId}
-          onChange={(e) => setFilterStaffId(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
-        >
-          <option value="all">All Staff Owners</option>
-          {staffOptions.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.fullName}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap gap-2">
+          <select
+            aria-label="Filter by project"
+            value={filterProjectSlug}
+            onChange={(e) => setFilterProjectSlug(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+          >
+            <option value="all">All Projects</option>
+            <option value="__none__">No Project Link</option>
+            {projectOptions.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.title}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by responsible staff"
+            value={filterStaffId}
+            onChange={(e) => setFilterStaffId(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+          >
+            <option value="all">All Staff Owners</option>
+            {staffOptions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.fullName}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Media Grid */}
       {filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center text-xs text-slate-500">
-          No media found for this filter. Use the upload form above to add a Hero banner or site photo.
+          No media found for this filter. Use the multi-file upload box above to post a Hero banner or project photo batch.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -729,6 +1245,8 @@ export function WebsiteMediaWorkbench({
               'Unassigned';
             const uploaderName =
               (item.uploaded_by && staffNameMap.get(item.uploaded_by)) || null;
+            const linkedProject =
+              item.project_slug ? projectNameMap.get(item.project_slug) ?? item.project_slug : null;
             return (
               <div
                 key={item.id}
@@ -780,6 +1298,11 @@ export function WebsiteMediaWorkbench({
                     {item.caption ? (
                       <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
                         {item.caption}
+                      </p>
+                    ) : null}
+                    {linkedProject ? (
+                      <p className="mt-1 text-[11px] font-semibold text-[#9A7210]">
+                        Project: {linkedProject}
                       </p>
                     ) : null}
                     <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">

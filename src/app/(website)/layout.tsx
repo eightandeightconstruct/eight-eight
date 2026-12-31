@@ -1,10 +1,8 @@
-import Link from 'next/link';
-import { ArrowRight, MessageSquare, Phone } from 'lucide-react';
+import { Suspense } from 'react';
 import { DM_Sans, IBM_Plex_Mono, Space_Grotesk } from 'next/font/google';
-import { SiteFooter } from '@/components/website/site-footer';
-import { SiteHeader } from '@/components/website/site-header';
-import { COMPANY_CONTACT } from '@/config/company';
-import { siteConfig } from '@/config/site';
+import { GlassHeader } from '@/components/website/glass-header';
+import { GlassFooter } from '@/components/website/glass-footer';
+import { MobileGlassDock } from '@/components/website/mobile-glass-dock';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -29,49 +27,19 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export default function WebsiteLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  const phone = COMPANY_CONTACT.phone?.trim() ?? '';
-  const telHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : null;
-
+}) {
   return (
-    <div
-      className={`${spaceGrotesk.variable} ${dmSans.variable} ${ibmPlexMono.variable} public-site flex min-h-dvh flex-col bg-white text-brand-charcoal`}
-    >
-      <SiteHeader />
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-
-      {/* Mobile sticky quote conversion bar (sits below header drawer z-50) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-brand-navy/10 bg-white/95 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur-md md:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-2.5">
-          {telHref ? (
-            <a
-              href={telHref}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-brand-navy/20 bg-white px-3 text-sm font-semibold text-brand-navy transition-colors active:bg-secondary"
-            >
-              <Phone className="size-4 text-brand-gold" aria-hidden="true" />
-              Call Us
-            </a>
-          ) : (
-            <Link
-              href="/contact"
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-brand-navy/20 bg-white px-3 text-sm font-semibold text-brand-navy transition-colors active:bg-secondary"
-            >
-              <MessageSquare className="size-4 text-brand-gold" aria-hidden="true" />
-              Contact
-            </Link>
-          )}
-          <Link
-            href={siteConfig.routes.requestQuotation}
-            className="inline-flex h-11 flex-[1.45] items-center justify-center gap-1.5 rounded-lg bg-brand-navy px-4 text-sm font-semibold text-white transition-colors active:bg-brand-navy-light"
-          >
-            Request Quote
-            <ArrowRight className="size-4 text-brand-gold" aria-hidden="true" />
-          </Link>
-        </div>
+    <div className={`public-site flex min-h-dvh flex-col ${spaceGrotesk.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="ee-orb absolute -top-24 -left-20 size-72 rounded-full bg-[#C59B27]/12 blur-3xl sm:size-96" />
+        <div className="ee-orb absolute top-1/3 -right-24 size-72 rounded-full bg-[#0B1F3A]/8 blur-3xl sm:size-96" />
       </div>
+      <Suspense fallback={<div className="h-[4.25rem] px-3 pt-3 sm:h-[4.75rem] sm:px-6" aria-hidden="true"><div className="ee-glass-strong mx-auto h-full max-w-5xl rounded-full" /></div>}><GlassHeader /></Suspense>
+      <main className="flex-1">{children}</main>
+      <GlassFooter />
+      <Suspense fallback={null}><MobileGlassDock /></Suspense>
     </div>
   );
 }

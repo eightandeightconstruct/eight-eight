@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: 'Eight&Eight',
-  tagline: 'Construction, Civil Engineering & Project Delivery',
+  tagline: 'Modern Construction & Engineering',
   shortTagline: 'Construction & Engineering',
-  vision: 'Disciplined construction execution backed by transparent site oversight.',
+  vision: 'Clean design. Disciplined delivery.',
   copyrightYear: 2026,
   routes: {
     home: '/',
@@ -13,15 +13,14 @@ export const siteConfig = {
     careers: '/careers',
     contact: '/contact',
     requestQuotation: '/request-quotation',
+    bookCall: '/book-call',
     portalLogin: '/portal/login',
     portalDashboard: '/portal/dashboard',
   },
   navItems: [
-    { label: 'About', href: '/about' },
+    { label: 'Work', href: '/projects' },
     { label: 'Services', href: '/services' },
-    { label: 'Projects', href: '/projects' },
-    { label: 'Team', href: '/team' },
-    { label: 'Careers', href: '/careers' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'Enquiries', href: '/contact' },
+    { label: 'Video Call', href: '/book-call' },
   ],
 } as const;

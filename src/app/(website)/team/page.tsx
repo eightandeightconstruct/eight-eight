@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { TeamMediaShowcase } from '@/components/website/website-media-slots';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, ClipboardCheck, HardHat, Ruler } from 'lucide-react';
@@ -139,6 +141,10 @@ export default function TeamPage() {
             })}
           </div>
         </section>
+
+        <Suspense fallback={null}>
+          <TeamMediaShowcase />
+        </Suspense>
 
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-secondary/45 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>

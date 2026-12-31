@@ -5,11 +5,86 @@ import { Suspense } from 'react';
 import { ArrowLeft, Building2, Calendar, MapPin } from 'lucide-react';
 import { LoadingState } from '@/components/shared/loading-state';
 import { StatusBadge } from '@/components/shared/status-badge';
-import { PUBLIC_PROJECTS } from '@/config/company';
+import {
+  MediaGalleryClient,
+  type PublicMediaCardItem,
+} from '@/components/website/media-gallery-client';
+import { getPublishedPublicProjectBySlug } from '@/lib/public-projects';
+import { getPublishedWebsiteMedia } from '@/lib/website-media';
+import { PLACEMENT_META } from '@/types/website-media';
 
 export const metadata: Metadata = {
   title: 'Project Details',
 };
+
+async function ProjectDetailGallery({
+  slug,
+  title,
+  coverImageUrl,
+}: {
+  slug: string;
+  title: string;
+  coverImageUrl: string | null;
+}) {
+  const items = await getPublishedWebsiteMedia({
+    projectSlug: slug,
+    limit: 24,
+  });
+
+  if (items.length === 0) {
+    if (coverImageUrl) {
+      return (
+        <div className="overflow-hidden rounded-2xl border border-border bg-secondary/40">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImageUrl}
+            alt={title}
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/40 p-6 text-center">
+        <div className="space-y-2">
+          <Building2 className="mx-auto size-10 text-brand-navy/50" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">
+            No site photos linked to this project yet. Upload photos in Website Media
+            and link them to &ldquo;{title}&rdquo; to display them here.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const cards: PublicMediaCardItem[] = items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    caption: item.caption,
+    alt_text: item.alt_text,
+    placement: item.placement,
+    placementLabel: PLACEMENT_META[item.placement].label,
+    media_type: item.media_type,
+    public_url: item.public_url,
+    project_slug: item.project_slug,
+    projectTitle: title,
+  }));
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A7210]">
+          Site Photos &amp; Progress
+        </p>
+        <h2 className="mt-1 text-2xl font-medium tracking-[-0.025em] text-[#0E1318]">
+          Project gallery ({cards.length})
+        </h2>
+      </div>
+      <MediaGalleryClient items={cards} showFilters={false} hideProjectLink />
+    </section>
+  );
+}
 
 async function ProjectDetailContent({
   params,
@@ -17,7 +92,7 @@ async function ProjectDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = PUBLIC_PROJECTS.find((item) => item.slug === slug);
+  const project = await getPublishedPublicProjectBySlug(slug);
 
   if (!project) {
     notFound();
@@ -46,25 +121,26 @@ async function ProjectDetailContent({
             <MapPin className="size-4 text-brand-navy" aria-hidden="true" />
             {project.location}
           </span>
-          {project.startDate ? (
+          {project.start_date ? (
             <span className="flex items-center gap-1.5">
               <Calendar className="size-4 text-brand-navy" aria-hidden="true" />
-              {project.startDate}
-              {project.completionDate ? ` — ${project.completionDate}` : ''}
+              {project.start_date}
+              {project.completion_date ? ` — ${project.completion_date}` : ''}
             </span>
           ) : null}
-          {project.clientLabel ? <span>Client: {project.clientLabel}</span> : null}
+          {project.client_label ? <span>Client: {project.client_label}</span> : null}
         </div>
       </div>
 
-      <div className="flex aspect-[16/9] items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 text-center">
-        <div className="space-y-2">
-          <Building2 className="mx-auto size-10 text-brand-navy/50" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">
-            Approved project gallery loads from Supabase Storage.
-          </p>
-        </div>
-      </div>
+      <Suspense
+        fallback={<div className="ee-glass h-56 animate-pulse rounded-2xl" />}
+      >
+        <ProjectDetailGallery
+          slug={project.slug}
+          title={project.title}
+          coverImageUrl={project.cover_image_url}
+        />
+      </Suspense>
 
       <div className="max-w-3xl space-y-3">
         <h2 className="text-xl font-bold">Project Scope</h2>

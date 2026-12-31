@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://eightandeight.com'
+    (process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://eight-eight-rho.vercel.app').replace(/\/+$/, '')
   ),
   applicationName: 'Eight&Eight',
   title: {
@@ -60,21 +60,13 @@ export const metadata: Metadata = {
     title: 'Eight&Eight — Construction & Engineering',
     description:
       'Precision building construction, civil engineering, and transparent site delivery.',
-    images: [
-      {
-        url: '/images/hero-construction.jpg',
-        width: 1920,
-        height: 1080,
-        alt: 'Eight&Eight Construction & Engineering',
-      },
-    ],
+
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Eight&Eight — Construction & Engineering',
     description:
       'Precision building construction, civil engineering, and transparent site delivery.',
-    images: ['/images/hero-construction.jpg'],
   },
   formatDetection: {
     telephone: true,

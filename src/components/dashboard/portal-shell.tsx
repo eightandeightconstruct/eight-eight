@@ -29,7 +29,10 @@ import {
   Wallet,
   X,
   type LucideIcon,
-  Images,} from 'lucide-react';
+  Globe,
+  Images,
+  Quote,
+} from 'lucide-react';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { Badge } from '@/components/ui/badge';
@@ -79,6 +82,20 @@ const PORTAL_NAV: readonly NavEntry[] = [
     href: '/portal/website-media',
     roles: ['CEO', 'ADMIN', 'SITE_SUPERVISOR'],
     permissionHint: 'website.manage_media',
+  },
+  {
+    id: 'public-projects',
+    label: 'Public Portfolio',
+    icon: Globe,
+    href: '/portal/public-projects',
+    roles: ['CEO', 'ADMIN'],
+  },
+  {
+    id: 'testimonials',
+    label: 'Testimonials',
+    icon: Quote,
+    href: '/portal/testimonials',
+    roles: ['CEO'],
   },
   {
     id: 'projects',
@@ -289,8 +306,8 @@ function SidebarNavList({
               'flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
               collapsed ? 'justify-center px-2' : 'gap-2.5',
               active
-                ? 'bg-brand-gold text-brand-navy'
-                : 'text-slate-200 hover:bg-brand-navy-light hover:text-white'
+                ? 'bg-brand-gold text-[#0b1f3a]'
+                : 'text-slate-200 hover:bg-[#163159] hover:text-white'
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -332,13 +349,13 @@ function SupervisorBottomNavLinks({ pathname }: { pathname: string | null }) {
             href={tab.href}
             className={cn(
               'flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
-              active ? 'text-brand-navy' : 'text-muted-foreground hover:text-brand-navy'
+              active ? 'text-[#0b1f3a]' : 'text-muted-foreground hover:text-[#0b1f3a]'
             )}
           >
             <span
               className={cn(
                 'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                active && 'bg-brand-gold/25 text-brand-navy'
+                active && 'bg-brand-gold/25 text-[#0b1f3a]'
               )}
             >
               <Icon className="size-4" aria-hidden="true" />
@@ -375,7 +392,7 @@ export function PortalShell({
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-brand-navy-light bg-brand-navy text-white transition-[width] duration-200 lg:flex',
+          'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[#163159] bg-[#0b1f3a] text-white transition-[width] duration-200 lg:flex',
           collapsed ? 'w-16' : 'w-64'
         )}
       >
@@ -437,7 +454,7 @@ export function PortalShell({
             className="fixed inset-0 bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-dvh w-72 max-w-[85vw] flex-col bg-brand-navy pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white shadow-xl">
+          <aside className="relative z-10 flex h-dvh w-72 max-w-[85vw] flex-col bg-[#0b1f3a] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
               <BrandMark tone="light" className="text-base" />
               <button
@@ -491,7 +508,7 @@ export function PortalShell({
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-brand-navy lg:hidden"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-[#0b1f3a] lg:hidden"
               >
                 <Menu className="size-5" />
               </button>
@@ -511,12 +528,12 @@ export function PortalShell({
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
               <div className="hidden text-right sm:block">
-                <p className="max-w-[200px] truncate text-sm font-semibold leading-tight text-brand-navy lg:max-w-none">
+                <p className="max-w-[200px] truncate text-sm font-semibold leading-tight text-[#0b1f3a] lg:max-w-none">
                   {fullName}
                 </p>
                 <Badge
                   variant="outline"
-                  className="mt-0.5 border-brand-gold/50 bg-brand-gold-soft text-[11px] font-semibold text-brand-navy"
+                  className="mt-0.5 border-brand-gold/50 bg-brand-gold-soft text-[11px] font-semibold text-[#0b1f3a]"
                 >
                   {ROLE_LABELS[role]}
                 </Badge>

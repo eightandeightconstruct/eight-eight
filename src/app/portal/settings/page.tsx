@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ArrowRight, Receipt, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Receipt, ShieldCheck } from 'lucide-react';
 import { PortalShell } from '@/components/dashboard/portal-shell';
 import { LoadingState } from '@/components/shared/loading-state';
 import { PageHeader } from '@/components/shared/page-header';
@@ -108,6 +108,27 @@ async function SettingsContent() {
                   className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-navy px-4 text-sm font-semibold text-white hover:bg-brand-navy-light"
                 >
                   Configure Billing Details
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </CardContent>
+            </Card>
+            <Card className="border-red-200/80 bg-red-50/60 md:col-span-2">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base text-red-900">
+                  <AlertTriangle className="size-5 text-red-700" aria-hidden="true" />
+                  Go-Live Data Cleanup (Reset Test Data)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+                <p>
+                  CEO only. Clear demo operational records, optional test staff accounts,
+                  or portal uploads before going live.
+                </p>
+                <Link
+                  href="/portal/settings/data-reset"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800"
+                >
+                  Open Data Cleanup
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </CardContent>

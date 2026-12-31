@@ -32,9 +32,13 @@ function normalizeOptional(value?: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function revalidatePublicSite() {
+function revalidatePublicSite(projectSlug?: string | null) {
   revalidatePath('/');
   revalidatePath('/projects');
+  revalidatePath('/projects/[slug]', 'page');
+  if (projectSlug) {
+    revalidatePath(`/projects/${projectSlug}`);
+  }
   revalidatePath('/services');
   revalidatePath('/team');
   revalidatePath('/about');
@@ -77,6 +81,7 @@ export async function createWebsiteMediaRecordAction(
     .getPublicUrl(d.storagePath);
 
   const assignedStaffId = normalizeOptional(d.assignedStaffId) ?? actorId;
+  const projectSlug = normalizeOptional(d.projectSlug);
 
   const { data, error } = await supabase
     .from('website_media')
@@ -94,7 +99,7 @@ export async function createWebsiteMediaRecordAction(
       sort_order: d.sortOrder,
       is_published: d.isPublished,
       is_featured: d.isFeatured,
-      project_slug: normalizeOptional(d.projectSlug),
+      project_slug: projectSlug,
       uploaded_by: actorId,
       assigned_staff_id: assignedStaffId,
     })
@@ -108,7 +113,7 @@ export async function createWebsiteMediaRecordAction(
     };
   }
 
-  revalidatePublicSite();
+  revalidatePublicSite(projectSlug);
   return { ok: true, data: data as WebsiteMediaItem };
 }
 
@@ -130,6 +135,7 @@ export async function updateWebsiteMediaAction(
   }
 
   const d = parsed.data;
+  const projectSlug = normalizeOptional(d.projectSlug);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('website_media')
@@ -141,7 +147,7 @@ export async function updateWebsiteMediaAction(
       sort_order: d.sortOrder,
       is_published: d.isPublished,
       is_featured: d.isFeatured,
-      project_slug: normalizeOptional(d.projectSlug),
+      project_slug: projectSlug,
       assigned_staff_id: normalizeOptional(d.assignedStaffId),
     })
     .eq('id', d.id)
@@ -155,7 +161,7 @@ export async function updateWebsiteMediaAction(
     };
   }
 
-  revalidatePublicSite();
+  revalidatePublicSite(projectSlug);
   return { ok: true, data: data as WebsiteMediaItem };
 }
 
@@ -205,7 +211,7 @@ export async function deleteWebsiteMediaAction(
   const supabase = await createClient();
   const { data: existing, error: findErr } = await supabase
     .from('website_media')
-    .select('id, storage_path')
+    .select('id, storage_path, project_slug')
     .eq('id', parsed.data.id)
     .maybeSingle();
 
@@ -227,7 +233,9 @@ export async function deleteWebsiteMediaAction(
     await supabase.storage.from(WEBSITE_MEDIA_BUCKET).remove([storagePath]);
   }
 
-  revalidatePublicSite();
+  revalidatePublicSite(
+    existing.project_slug ? String(existing.project_slug) : null
+  );
   return { ok: true, data: { id: parsed.data.id } };
 }
 

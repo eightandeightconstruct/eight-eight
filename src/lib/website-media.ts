@@ -7,6 +7,7 @@ const COLUMNS =
 
 export async function getPublishedWebsiteMedia(options?: {
   placements?: WebsiteMediaPlacement[];
+  projectSlug?: string;
   limit?: number;
 }): Promise<WebsiteMediaItem[]> {
   if (!isSupabaseConfigured()) return [];
@@ -27,6 +28,9 @@ export async function getPublishedWebsiteMedia(options?: {
 
     if (options?.placements && options.placements.length > 0) {
       query = query.in('placement', options.placements);
+    }
+    if (options?.projectSlug && options.projectSlug.trim().length > 0) {
+      query = query.eq('project_slug', options.projectSlug.trim());
     }
     if (options?.limit && options.limit > 0) {
       query = query.limit(options.limit);

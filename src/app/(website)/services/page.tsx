@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { ServicesMediaShowcase } from '@/components/website/website-media-slots';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
@@ -167,6 +169,10 @@ export default function ServicesPage() {
             </section>
           );
         })}
+
+        <Suspense fallback={null}>
+          <ServicesMediaShowcase />
+        </Suspense>
 
         {/* Bottom Conversion Banner */}
         <section className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-brand-gold/30 bg-brand-gold-soft/55 p-6 sm:p-10 md:flex-row md:items-center">

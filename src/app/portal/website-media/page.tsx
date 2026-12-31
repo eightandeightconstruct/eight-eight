@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { PortalShell } from '@/components/dashboard/portal-shell';
-import { PUBLIC_PROJECTS } from '@/config/company';
+import { getAllPublicProjectsForPortal } from '@/lib/public-projects';
 import { WebsiteMediaWorkbench } from '@/features/website-media/components/website-media-workbench';
 import { requirePermissionForPage } from '@/lib/permissions/guards';
 import {
@@ -94,7 +94,8 @@ export default async function WebsiteMediaPage() {
         }))
     : [];
 
-  const projectOptions = PUBLIC_PROJECTS.map((p) => ({
+  const { items: publicProjectRows } = await getAllPublicProjectsForPortal();
+  const projectOptions = publicProjectRows.map((p) => ({
     slug: p.slug,
     title: p.title,
   }));
