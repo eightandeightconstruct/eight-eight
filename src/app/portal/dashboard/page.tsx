@@ -72,7 +72,7 @@ async function DashboardContent() {
 
   if (ctx.status === 'missing_profile' || ctx.status === 'suspended') {
     return (
-      <main className="mx-auto flex min-h-screen max-w-lg items-center justify-center px-4 py-12">
+      <main className="mx-auto flex min-h-dvh max-w-lg items-center justify-center px-4 py-12">
         <Card className="w-full border-border text-center">
           <CardHeader>
             <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-red-50 text-red-700">

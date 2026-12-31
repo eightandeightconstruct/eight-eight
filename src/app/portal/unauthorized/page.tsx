@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function UnauthorizedPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md border-border text-center">
         <CardHeader>
           <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-red-50 text-red-700">

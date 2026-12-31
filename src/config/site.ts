@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: 'Eight&Eight',
-  tagline: 'Construction & Engineering Management Platform',
+  tagline: 'Construction, Civil Engineering & Project Delivery',
   shortTagline: 'Construction & Engineering',
-  vision: 'One company. One platform. Complete operational visibility.',
+  vision: 'Disciplined construction execution backed by transparent site oversight.',
   copyrightYear: 2026,
   routes: {
     home: '/',

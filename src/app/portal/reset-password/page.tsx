@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-navy px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center bg-brand-navy px-4 py-12">
       <Card className="w-full max-w-md border-border shadow-sm">
         <CardHeader className="space-y-2 text-center">
           <div className="mx-auto">

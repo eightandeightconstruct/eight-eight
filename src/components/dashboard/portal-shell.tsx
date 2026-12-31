@@ -371,11 +371,11 @@ export function PortalShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-secondary/40">
+    <div className="flex min-h-dvh bg-secondary/40">
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 flex-col border-r border-brand-navy-light bg-brand-navy text-white transition-[width] duration-200 lg:flex',
+          'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-brand-navy-light bg-brand-navy text-white transition-[width] duration-200 lg:flex',
           collapsed ? 'w-16' : 'w-64'
         )}
       >
@@ -437,7 +437,7 @@ export function PortalShell({
             className="fixed inset-0 bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-72 flex-col bg-brand-navy text-white shadow-xl">
+          <aside className="relative z-10 flex h-dvh w-72 max-w-[85vw] flex-col bg-brand-navy pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
               <BrandMark tone="light" className="text-base" />
               <button
@@ -469,50 +469,67 @@ export function PortalShell({
                 />
               </Suspense>
             </div>
+            <div className="border-t border-white/10 px-4 py-3">
+              <p className="truncate text-sm font-semibold text-white">{fullName}</p>
+              <Badge
+                variant="outline"
+                className="mt-1 border-brand-gold/50 bg-brand-gold/15 text-[11px] font-semibold text-brand-gold"
+              >
+                {ROLE_LABELS[role]}
+              </Badge>
+            </div>
           </aside>
         </div>
       ) : null}
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-white px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              className="inline-flex size-9 items-center justify-center rounded-md border border-border text-brand-navy lg:hidden"
-            >
-              <Menu className="size-5" />
-            </button>
-            <div className="hidden sm:block">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Management &amp; Operations
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <div className="text-right">
-              <p className="text-sm font-semibold leading-tight text-brand-navy">
-                {fullName}
-              </p>
-              <Badge
-                variant="outline"
-                className="mt-0.5 border-brand-gold/50 bg-brand-gold-soft text-[11px] font-semibold text-brand-navy"
+        <header className="sticky top-0 z-30 border-b border-border bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+          <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-brand-navy lg:hidden"
               >
-                {ROLE_LABELS[role]}
-              </Badge>
+                <Menu className="size-5" />
+              </button>
+              <Link
+                href="/portal/dashboard"
+                className="min-w-0 truncate focus-visible:outline-none sm:hidden"
+              >
+                <BrandMark tone="dark" className="text-sm" />
+              </Link>
+              <div className="hidden sm:block">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Management &amp; Operations
+                </p>
+              </div>
             </div>
-            <SignOutButton />
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <NotificationBell />
+              <div className="hidden text-right sm:block">
+                <p className="max-w-[200px] truncate text-sm font-semibold leading-tight text-brand-navy lg:max-w-none">
+                  {fullName}
+                </p>
+                <Badge
+                  variant="outline"
+                  className="mt-0.5 border-brand-gold/50 bg-brand-gold-soft text-[11px] font-semibold text-brand-navy"
+                >
+                  {ROLE_LABELS[role]}
+                </Badge>
+              </div>
+              <SignOutButton />
+            </div>
           </div>
         </header>
 
         <main
           className={cn(
             'mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8',
-            role === 'SITE_SUPERVISOR' && 'pb-24 lg:pb-8'
+            role === 'SITE_SUPERVISOR' ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8' : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-8'
           )}
         >
           {children}

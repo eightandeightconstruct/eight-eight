@@ -3,5 +3,5 @@ export default function PortalLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="min-h-screen bg-secondary/40">{children}</div>;
+  return <div className="min-h-dvh bg-secondary/40">{children}</div>;
 }

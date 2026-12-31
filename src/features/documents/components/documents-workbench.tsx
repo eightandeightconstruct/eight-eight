@@ -1309,7 +1309,7 @@ export function DocumentsWorkbench({
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3 text-right text-xs">
+                      <div className="grid grid-cols-1 gap-2 text-left text-xs sm:grid-cols-3 sm:gap-3 sm:text-right">
                         <div className="rounded bg-secondary/40 px-2.5 py-1.5">
                           <p className="text-[10px] text-muted-foreground">Total</p>
                           <p className="font-bold text-brand-navy tabular-nums">

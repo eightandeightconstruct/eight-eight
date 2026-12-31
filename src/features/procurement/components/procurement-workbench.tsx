@@ -1182,8 +1182,8 @@ function ReceiveGoodsModal({
             </button>
           </div>
 
-          <div className="max-h-72 overflow-y-auto rounded-lg border border-border">
-            <table className="w-full border-collapse text-left text-xs">
+          <div className="max-h-72 overflow-auto rounded-lg border border-border">
+            <table className="w-full min-w-[520px] border-collapse text-left text-xs">
               <thead className="sticky top-0 bg-secondary/70 text-brand-navy">
                 <tr>
                   <th className="px-3 py-2 font-semibold">Item</th>
@@ -2202,7 +2202,7 @@ export function ProcurementWorkbench({
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2.5 text-right text-xs">
+                      <div className="grid grid-cols-1 gap-2 text-left text-xs sm:grid-cols-3 sm:gap-2.5 sm:text-right">
                         <div className="rounded bg-secondary/40 px-2.5 py-1.5">
                           <p className="text-[10px] text-muted-foreground">Total</p>
                           <p className="font-bold text-brand-navy tabular-nums">

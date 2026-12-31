@@ -12,13 +12,13 @@ export function PortalHeader({
   role: UserRole;
 }) {
   return (
-    <header className="border-b border-border bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/portal/dashboard" className="focus-visible:outline-none">
             <BrandMark tone="dark" />
           </Link>
-          <nav aria-label="Portal navigation" className="flex items-center gap-4 text-sm font-medium">
+          <nav aria-label="Portal navigation" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium">
             <Link href="/portal/dashboard" className="text-brand-navy hover:text-brand-gold">
               Dashboard
             </Link>
@@ -38,7 +38,7 @@ export function PortalHeader({
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-sm font-semibold leading-tight text-brand-navy">{fullName}</p>
+            <p className="max-w-[160px] truncate text-sm font-semibold leading-tight text-brand-navy sm:max-w-none">{fullName}</p>
             <Badge
               variant="outline"
               className="mt-0.5 border-brand-gold/50 bg-brand-gold-soft text-[11px] font-semibold text-brand-navy"

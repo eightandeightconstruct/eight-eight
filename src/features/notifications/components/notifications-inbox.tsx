@@ -28,6 +28,8 @@ import {
   sendSelfTestNotificationAction,
   setNotificationReadAction,
 } from '@/features/notifications/actions';
+import { PushAlertsToggle } from '@/features/notifications/components/push-alerts-toggle';
+import { TestEmailButton } from '@/features/notifications/components/test-email-button';
 import { formatNigeriaDateTime } from '@/lib/datetime';
 import { createClient as createBrowserClient } from '@/lib/supabase/client';
 import {
@@ -287,6 +289,8 @@ export function NotificationsInbox({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <PushAlertsToggle />
+          <TestEmailButton />
           <button
             type="button"
             disabled={busyGlobal !== null}

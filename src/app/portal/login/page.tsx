@@ -77,7 +77,7 @@ export default function PortalLoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-navy px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center bg-brand-navy px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:py-12">
       <Suspense fallback={<Skeleton className="h-[420px] w-full max-w-md rounded-xl bg-white/10" />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>

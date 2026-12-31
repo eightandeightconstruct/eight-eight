@@ -378,7 +378,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Recent notifications"
-          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-white shadow-xl sm:w-96"
+          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.25rem)] z-50 flex max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-xl border border-border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:block sm:w-96 sm:max-h-none"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border bg-slate-50 px-4 py-2.5">
             <p className="text-xs font-bold uppercase tracking-wider text-brand-navy">
@@ -412,7 +412,7 @@ export function NotificationBell() {
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-border/70">
+          <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-border/70 sm:max-h-96">
             {tableMissing ? (
               <div className="p-4 text-xs text-amber-800">
                 Run the Phase 20 SQL migration in Supabase to activate notifications.

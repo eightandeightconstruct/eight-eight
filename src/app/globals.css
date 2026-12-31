@@ -165,3 +165,44 @@
     @apply font-heading tracking-tight text-brand-navy;
   }
 }
+/* Mobile & Desktop Responsive Hardening */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media screen and (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+/* Eight&Eight Public Website Typography */
+.public-site {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-dm-sans);
+  --font-plus-jakarta: var(--font-space-grotesk);
+  --font-geist-mono: var(--font-ibm-plex-mono);
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site .font-heading {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+.public-site .font-mono {
+  font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.public-site ::selection {
+  background-color: var(--brand-gold-soft);
+  color: var(--brand-navy);
+}
