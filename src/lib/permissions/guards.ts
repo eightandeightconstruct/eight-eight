@@ -86,11 +86,26 @@ export const getSessionContext = cache(async (): Promise<SessionContext> => {
   }
 
   if (profile.role_code === 'SITE_SUPERVISOR') {
+    const permissions = buildEmptyPermissionMap(false);
+    const { data: overrides } = await supabase
+      .from('user_permissions')
+      .select('permission_key, granted')
+      .eq('user_id', user.id)
+      .eq('permission_key', 'website.manage_media');
+
+    if (overrides) {
+      for (const row of overrides) {
+        if (row.permission_key === 'website.manage_media') {
+          permissions['website.manage_media'] = Boolean(row.granted);
+        }
+      }
+    }
+
     return {
       status: 'authenticated',
       userId: user.id,
       profile,
-      permissions: buildEmptyPermissionMap(false),
+      permissions,
     };
   }
 
@@ -123,7 +138,12 @@ export function hasPermission(
   permission: PermissionKey
 ): boolean {
   if (session.profile.role_code === 'CEO') return true;
-  if (session.profile.role_code === 'SITE_SUPERVISOR') return false;
+  if (session.profile.role_code === 'SITE_SUPERVISOR') {
+    return (
+      permission === 'website.manage_media' &&
+      Boolean(session.permissions[permission])
+    );
+  }
   return Boolean(session.permissions[permission]);
 }
 
@@ -173,6 +193,23 @@ export async function requireRoleForPage(
     redirect('/portal/dashboard');
   }
   if (!allowedRoles.includes(ctx.profile.role_code)) {
+    redirect('/portal/unauthorized');
+  }
+  return ctx;
+}
+
+export async function requirePermissionForPage(
+  permission: PermissionKey
+): Promise<ActiveSession> {
+  await connection();
+  const ctx = await getSessionContext();
+  if (ctx.status === 'unconfigured' || ctx.status === 'unauthenticated') {
+    redirect('/portal/login');
+  }
+  if (ctx.status === 'missing_profile' || ctx.status === 'suspended') {
+    redirect('/portal/dashboard');
+  }
+  if (!hasPermission(ctx, permission)) {
     redirect('/portal/unauthorized');
   }
   return ctx;

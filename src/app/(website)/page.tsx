@@ -1,4 +1,9 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import {
+  HeroMediaBackdrop,
+  SiteGallerySection,
+} from '@/components/website/website-media-slots';
 import {
   ArrowRight,
   Building2,
@@ -32,6 +37,9 @@ export default function HomePage() {
     <div>
       {/* 1. Premium Hero Section */}
       <section className="relative overflow-hidden bg-brand-navy text-white">
+        <Suspense fallback={null}>
+          <HeroMediaBackdrop />
+        </Suspense>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-10"
@@ -97,6 +105,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <SiteGallerySection />
+      </Suspense>
 
       {/* 2. Company Introduction */}
       <section className="border-b border-border bg-secondary/50">

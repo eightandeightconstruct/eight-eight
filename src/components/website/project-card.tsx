@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Building2, Calendar, MapPin } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -8,19 +9,25 @@ export function ProjectCard({ project }: { project: PublicProject }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden border-border transition-shadow hover:shadow-md">
       <div className="relative flex aspect-[16/10] items-center justify-center bg-brand-navy/95 text-brand-gold/80">
-        {project.photoUrls[0] ? (
-          // External Supabase Storage URLs enabled in next.config.ts
-          <span className="text-xs uppercase tracking-wider text-slate-300">
-            Verified photo attached
-          </span>
-        ) : (
+        {(() => {
+          const coverPhoto = project.photoUrls[0];
+          return coverPhoto ? (
+            <Image
+              src={coverPhoto}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover"
+            />
+          ) : (
           <div className="flex flex-col items-center gap-2 text-center">
             <Building2 className="size-8" aria-hidden="true" />
             <span className="text-xs uppercase tracking-widest text-slate-300">
               Photograph pending upload
             </span>
           </div>
-        )}
+          );
+        })()}
         <div className="absolute top-3 left-3">
           <StatusBadge status={project.status} className="bg-white/95" />
         </div>

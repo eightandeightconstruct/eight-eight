@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
+  Bell,
   Briefcase,
   ClipboardList,
   FileText,
@@ -28,8 +29,9 @@ import {
   Wallet,
   X,
   type LucideIcon,
-} from 'lucide-react';
+  Images,} from 'lucide-react';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { Badge } from '@/components/ui/badge';
 import { SignOutButton } from '@/features/auth/components/sign-out-button';
 import { hasAnyFinancePermission } from '@/lib/finance-utils';
@@ -69,6 +71,14 @@ const PORTAL_NAV: readonly NavEntry[] = [
     icon: Inbox,
     href: '/portal/inquiries',
     roles: ['CEO', 'ADMIN'],
+  },
+  {
+    id: 'website-media',
+    label: 'Website Media',
+    icon: Images,
+    href: '/portal/website-media',
+    roles: ['CEO', 'ADMIN', 'SITE_SUPERVISOR'],
+    permissionHint: 'website.manage_media',
   },
   {
     id: 'projects',
@@ -168,6 +178,13 @@ const PORTAL_NAV: readonly NavEntry[] = [
     roles: ['CEO'],
   },
   {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: Bell,
+    href: '/portal/notifications',
+    roles: ['CEO', 'ADMIN', 'SITE_SUPERVISOR'],
+  },
+  {
     id: 'settings',
     label: 'Settings',
     icon: Settings,
@@ -196,7 +213,17 @@ function SidebarNavList({
   pathname: string | null;
   onNavigate?: () => void;
 }) {
-  const items = PORTAL_NAV.filter((entry) => entry.roles.includes(role));
+  const items = PORTAL_NAV.filter((entry) => {
+    if (!entry.roles.includes(role)) return false;
+    if (
+      entry.id === 'website-media' &&
+      role !== 'CEO' &&
+      !permissions['website.manage_media']
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <nav aria-label="Portal navigation" className="space-y-1 px-2 py-3">
@@ -466,6 +493,7 @@ export function PortalShell({
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <div className="text-right">
               <p className="text-sm font-semibold leading-tight text-brand-navy">
                 {fullName}
