@@ -2,26 +2,41 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Eight&Eight Portal',
+    name: 'Eight&Eight — Construction & Engineering',
     short_name: 'Eight&Eight',
-    description: 'Eight&Eight Construction operations and field management portal',
+    description:
+      'Eight&Eight construction, civil engineering, project delivery, and operations management platform.',
     start_url: '/portal/dashboard',
     scope: '/',
     display: 'standalone',
-    background_color: '#0f2342',
-    theme_color: '#0f2342',
+    orientation: 'portrait',
+    background_color: '#0b1f3a',
+    theme_color: '#0b1f3a',
+    categories: ['business', 'productivity'],
     icons: [
       {
-        src: '/icons/icon-192x192.png',
+        src: '/icons/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/icon-512x512.png',
+        src: '/icons/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
+      },
+      {
+        src: '/icons/icon-192-maskable.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: '/icons/icon-512-maskable.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
       },
     ],
   };

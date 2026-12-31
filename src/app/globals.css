@@ -206,3 +206,13 @@ body {
   background-color: var(--brand-gold-soft);
   color: var(--brand-navy);
 }
+/* Eight&Eight Speed & Visual Polish */
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}

@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
+import { HeroBannerImage } from '@/components/website/hero-banner-image';
 import { ProjectCard } from '@/components/website/project-card';
 import { ServiceIcon } from '@/components/website/service-icon';
 import {
@@ -175,33 +176,43 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. Architectural Hero & Direct Conversion Panel */}
+      {/* 1. Architectural Hero & Twilight Construction Banner */}
       <section className="relative overflow-hidden bg-brand-navy text-white">
+        {/* Background Layer 1: High-res Twilight Construction Hero Photo */}
+        <HeroBannerImage />
+
+        {/* Background Layer 2: Portal-uploaded photo automatically overrides when present */}
         <Suspense fallback={null}>
           <HeroMediaBackdrop />
         </Suspense>
+
+        {/* Luxury Editorial Vignette (strong contrast on left copy, glowing tower on right) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-navy/95 via-brand-navy/85 to-brand-navy-light/80"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071529]/95 via-[#0b1f3a]/78 to-[#0b1f3a]/32"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071529]/90 via-transparent to-[#071529]/45"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.045]"
           style={{
             backgroundImage:
               'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
+            backgroundSize: '72px 72px',
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-brand-gold/10 blur-3xl"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-gold/55 to-transparent"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="relative mx-auto flex max-w-7xl flex-col justify-between px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-12 lg:min-h-[640px] lg:px-8 lg:pt-24">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="space-y-6 lg:col-span-7">
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-gold/40 bg-brand-gold/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand-gold">
+              <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-gold/45 bg-brand-navy/55 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-gold backdrop-blur-sm">
                 <span
                   className="inline-block size-1.5 rotate-45 bg-brand-gold"
                   aria-hidden="true"
@@ -209,21 +220,21 @@ export default function HomePage() {
                 {siteConfig.shortTagline}
               </p>
 
-              <h1 className="text-[2.1rem] leading-[1.08] font-bold tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.65rem]">
+              <h1 className="text-[2.15rem] leading-[1.06] font-bold tracking-[-0.032em] text-white drop-shadow-sm sm:text-5xl lg:text-[3.75rem]">
                 Precision construction built on transparency and{' '}
                 <span className="text-brand-gold">accountable delivery.</span>
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-slate-200/90 sm:text-[1.08rem]">
+              <p className="max-w-xl text-base leading-relaxed text-slate-100/90 sm:text-[1.08rem]">
                 From structural builds and civil engineering to renovations and turnkey
                 finishing, Eight&amp;Eight pairs disciplined site supervision with clear
-                cost reporting—so your project finishes to specification without guesswork.
+                cost reporting—delivering lasting work without guesswork.
               </p>
 
               <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href={siteConfig.routes.requestQuotation}
-                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-gold px-6 text-sm font-bold text-brand-navy shadow-lg shadow-black/15 transition-colors hover:bg-amber-400 sm:w-auto"
+                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-gold px-6 text-sm font-bold text-brand-navy shadow-xl shadow-black/25 transition-colors hover:bg-amber-400 sm:w-auto"
                 >
                   Request a Free Quotation
                   <ArrowRight
@@ -233,31 +244,31 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href={siteConfig.routes.services}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-6 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:border-white/45 hover:bg-white/10 sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-white/30 bg-brand-navy/45 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/55 hover:bg-white/15 sm:w-auto"
                 >
                   Explore Services
                 </Link>
               </div>
             </div>
 
-            {/* Client-facing Conversion Card (replaces internal roles card) */}
+            {/* Glassmorphic Executive Project Brief Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-6 shadow-2xl shadow-black/25 backdrop-blur-md sm:p-7">
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+              <div className="rounded-2xl border border-white/18 bg-[#08172b]/72 p-6 shadow-2xl shadow-black/35 backdrop-blur-xl sm:p-7">
+                <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
                   <div>
-                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand-gold">
+                    <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-brand-gold">
                       Start Your Build
                     </p>
                     <h2 className="mt-1 text-xl font-semibold text-white">
                       Get a structured project estimate
                     </h2>
                   </div>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-gold/30 bg-brand-gold/15 text-brand-gold">
                     <HardHat className="size-5" aria-hidden="true" />
                   </span>
                 </div>
 
-                <ul className="mt-5 space-y-3 text-sm text-slate-200">
+                <ul className="mt-5 space-y-3 text-sm text-slate-100/90">
                   {[
                     'Scope & drawing review tailored to your site',
                     'Site inspection & technical feasibility walkthrough',
@@ -284,13 +295,32 @@ export default function HomePage() {
                   </Link>
                   <Link
                     href="/contact"
-                    className="inline-flex h-10 w-full items-center justify-center rounded-lg text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg text-xs font-semibold text-slate-200/90 transition-colors hover:text-white"
                   >
                     Have questions first? Talk to our team &rarr;
                   </Link>
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Integrated Architectural Bottom Trust Rail */}
+          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-white/15 pt-6 sm:grid-cols-4">
+            {[
+              { k: '14', v: 'Core Disciplines' },
+              { k: '3-Tier', v: 'Site Oversight' },
+              { k: 'BOQ-Led', v: 'Transparent Costing' },
+              { k: 'Turnkey', v: 'Design To Handover' },
+            ].map((item) => (
+              <div key={item.v} className="min-w-0">
+                <p className="font-heading text-lg font-bold tracking-tight text-white sm:text-xl">
+                  {item.k}
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-gold/90">
+                  {item.v}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -327,7 +357,7 @@ export default function HomePage() {
       </Suspense>
 
       {/* 3. Sectors We Build For */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-gold">
@@ -384,7 +414,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. Detailed Services Showcase + Full Capabilities Index */}
-      <section className="border-y border-border bg-secondary/45 py-14 sm:py-20">
+      <section className="cv-auto border-y border-border bg-secondary/45 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
@@ -482,7 +512,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. How We Work (5-Step Client Journey) */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="max-w-2xl">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-gold">
             03 &middot; How We Deliver
@@ -596,7 +626,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. Portfolio Showcase (renders live projects when published, confident dossier CTA otherwise) */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         {hasPortfolio ? (
           <div className="space-y-12">
             {featuredProjects.length > 0 ? (
@@ -678,7 +708,7 @@ export default function HomePage() {
       </section>
 
       {/* 8. Why Choose Eight&Eight */}
-      <section className="bg-brand-navy py-14 text-white sm:py-20">
+      <section className="cv-auto bg-brand-navy py-14 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-gold">
@@ -742,7 +772,7 @@ export default function HomePage() {
 
       {/* 10. Verified Testimonials (only renders when real client quotes exist) */}
       {CLIENT_TESTIMONIALS.length > 0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <section className="cv-auto mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="text-center">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-gold">
               Client Perspectives
