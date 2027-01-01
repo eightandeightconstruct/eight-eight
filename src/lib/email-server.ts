@@ -120,6 +120,14 @@ function categoryLabel(category?: string | null): string {
       return 'Equipment & Stock';
     case 'permission':
       return 'Access & Staff';
+    case 'career':
+      return 'Careers Application';
+    case 'video_call':
+      return 'Video Call Booking';
+    case 'public_project':
+      return 'Public Portfolio';
+    case 'testimonial':
+      return 'Testimonial';
     default:
       return 'Portal Alert';
   }

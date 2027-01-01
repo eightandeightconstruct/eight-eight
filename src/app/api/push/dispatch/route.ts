@@ -48,25 +48,34 @@ export async function POST(request: Request) {
   const title = row.title || 'Eight&Eight Alert';
   const body = row.body || 'You have a new portal notification.';
   const severity = row.severity || 'info';
+  const category = row.category ?? null;
 
   const [pushSettled, emailSettled] = await Promise.allSettled([
     sendWebPushToUser(row.recipient_id, {
       title,
       body,
       url: row.link_href ?? null,
-      tag: row.id || row.category || 'eightandeight-alert',
+      tag: row.id || category || 'eightandeight-alert',
       severity,
+      category,
     }),
     sendEmailNotificationToUser(row.recipient_id, {
       notificationId: row.id ?? null,
       title,
       body,
       url: row.link_href ?? null,
-      category: row.category ?? null,
+      category,
       severity,
       entityType: row.entity_type ?? null,
     }),
   ]);
+
+  if (pushSettled.status === 'rejected') {
+    console.error('[push/dispatch] Web Push threw:', pushSettled.reason);
+  }
+  if (emailSettled.status === 'rejected') {
+    console.error('[push/dispatch] Email threw:', emailSettled.reason);
+  }
 
   const push =
     pushSettled.status === 'fulfilled'
@@ -82,6 +91,10 @@ export async function POST(request: Request) {
           ...(emailSettled.value.messageId ? { messageId: emailSettled.value.messageId } : {}),
         }
       : { sent: false, error: 'email_dispatch_failed' };
+
+  if (email.error) {
+    console.error('[push/dispatch] Email error:', email.error);
+  }
 
   return NextResponse.json({ ok: true, push, email });
 }

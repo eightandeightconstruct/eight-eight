@@ -30,7 +30,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body,
     icon: '/icons/icon-192x192.png',
-    badge: '/icons/icon-192x192.png',
+    badge: '/icons/badge-96x96.png',
     tag,
     renotify: true,
     vibrate: severity === 'urgent' ? [200, 80, 200, 80, 200] : [140, 60, 140],

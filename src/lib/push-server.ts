@@ -7,6 +7,7 @@ type PushPayload = {
   url?: string | null;
   tag?: string;
   severity?: string;
+  category?: string | null;
 };
 
 type StoredSubscription = {
@@ -15,6 +16,17 @@ type StoredSubscription = {
   p256dh: string;
   auth: string;
 };
+
+const HIGH_URGENCY_CATEGORIES = new Set([
+  'assignment',
+  'inquiry',
+  'quotation',
+  'career',
+  'video_call',
+  'expense',
+  'finance',
+  'field_report',
+]);
 
 let vapidConfigured = false;
 
@@ -50,13 +62,13 @@ function safePortalUrl(raw?: string | null): string {
 export async function sendWebPushToUser(
   userId: string,
   payload: PushPayload
-): Promise<{ sent: number; removed: number; skipped?: string }> {
+): Promise<{ sent: number; removed: number; failed: number; skipped?: string }> {
   if (!configureVapid()) {
-    return { sent: 0, removed: 0, skipped: 'vapid_not_configured' };
+    return { sent: 0, removed: 0, failed: 0, skipped: 'vapid_not_configured' };
   }
   const supabase = getServiceSupabase();
   if (!supabase) {
-    return { sent: 0, removed: 0, skipped: 'service_role_missing' };
+    return { sent: 0, removed: 0, failed: 0, skipped: 'service_role_missing' };
   }
 
   const { data, error } = await supabase
@@ -65,8 +77,13 @@ export async function sendWebPushToUser(
     .eq('user_id', userId);
 
   if (error || !data || data.length === 0) {
-    return { sent: 0, removed: 0 };
+    return { sent: 0, removed: 0, failed: 0 };
   }
+
+  const sev = (payload.severity || 'info').toLowerCase();
+  const cat = (payload.category || '').toLowerCase();
+  const isHighUrgency =
+    sev === 'urgent' || sev === 'warning' || HIGH_URGENCY_CATEGORIES.has(cat);
 
   const message = JSON.stringify({
     title: payload.title,
@@ -78,6 +95,7 @@ export async function sendWebPushToUser(
 
   let sent = 0;
   let removed = 0;
+  let failed = 0;
   const expiredIds: string[] = [];
 
   await Promise.allSettled(
@@ -89,13 +107,20 @@ export async function sendWebPushToUser(
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           message,
-          { TTL: 86400, urgency: payload.severity === 'urgent' ? 'high' : 'normal' }
+          { TTL: 86400, urgency: isHighUrgency ? 'high' : 'normal' }
         );
         sent += 1;
       } catch (err) {
-        const statusCode = (err as { statusCode?: number }).statusCode;
-        if (statusCode === 404 || statusCode === 410) {
+        const pushErr = err as { statusCode?: number; body?: string; message?: string };
+        if (pushErr.statusCode === 404 || pushErr.statusCode === 410) {
           expiredIds.push(sub.id);
+        } else {
+          failed += 1;
+          console.error(
+            '[push-server] Delivery failed:',
+            pushErr.statusCode ?? 'unknown',
+            pushErr.body || pushErr.message || 'error'
+          );
         }
       }
     })
@@ -106,5 +131,5 @@ export async function sendWebPushToUser(
     removed = expiredIds.length;
   }
 
-  return { sent, removed };
+  return { sent, removed, failed };
 }

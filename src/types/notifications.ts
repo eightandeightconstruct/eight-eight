@@ -9,6 +9,10 @@ export const NOTIFICATION_CATEGORIES = [
   'document',
   'equipment',
   'permission',
+  'career',
+  'video_call',
+  'public_project',
+  'testimonial',
   'system',
 ] as const;
 
@@ -27,6 +31,10 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> 
   document: 'Document',
   equipment: 'Equipment',
   permission: 'Access',
+  career: 'Careers',
+  video_call: 'Video Call',
+  public_project: 'Public Project',
+  testimonial: 'Testimonial',
   system: 'System',
 };
 

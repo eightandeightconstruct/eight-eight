@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Eight&Eight — Construction & Engineering',
+    name: 'Eight&Eight \u2014 Construction & Engineering',
     short_name: 'Eight&Eight',
     description:
       'Eight&Eight construction, civil engineering, project delivery, and operations management platform.',
