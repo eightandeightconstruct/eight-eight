@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import {
   AuthorizationError,
   requirePermission,
@@ -33,6 +33,7 @@ function normalizeOptional(value?: string): string | null {
 }
 
 function revalidatePublicSite(projectSlug?: string | null) {
+  updateTag('website-media');
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath('/(website)/projects/[slug]', 'page');

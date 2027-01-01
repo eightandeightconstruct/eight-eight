@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { getSupabasePublicEnv, isSupabaseConfigured } from '@/lib/supabase/env';
 import type { WebsiteMediaItem, WebsiteMediaPlacement } from '@/types/website-media';
@@ -5,12 +6,20 @@ import type { WebsiteMediaItem, WebsiteMediaPlacement } from '@/types/website-me
 const COLUMNS =
   'id, title, caption, alt_text, placement, media_type, storage_path, public_url, file_name, mime_type, size_bytes, sort_order, is_published, is_featured, project_slug, uploaded_by, assigned_staff_id, created_at, updated_at';
 
-export async function getPublishedWebsiteMedia(options?: {
-  placements?: WebsiteMediaPlacement[];
-  projectSlug?: string;
-  limit?: number;
-}): Promise<WebsiteMediaItem[]> {
-  if (!isSupabaseConfigured()) return [];
+async function loadPublishedWebsiteMediaCached(
+  placementsKey: string,
+  projectSlug: string,
+  limit: number
+): Promise<WebsiteMediaItem[]> {
+  'use cache';
+  if (projectSlug) {
+    cacheTag('website-media', `website-media:${projectSlug}`);
+  } else {
+    cacheTag('website-media');
+  }
+
+  let failed = false;
+  let rows: WebsiteMediaItem[] = [];
 
   try {
     const { url, publishableKey } = getSupabasePublicEnv();
@@ -26,24 +35,50 @@ export async function getPublishedWebsiteMedia(options?: {
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
 
-    if (options?.placements && options.placements.length > 0) {
-      query = query.in('placement', options.placements);
+    if (placementsKey) {
+      const placements = placementsKey.split(',') as WebsiteMediaPlacement[];
+      query = query.in('placement', placements);
     }
-    if (options?.projectSlug && options.projectSlug.trim().length > 0) {
-      query = query.eq('project_slug', options.projectSlug.trim());
+    if (projectSlug) {
+      query = query.eq('project_slug', projectSlug);
     }
-    if (options?.limit && options.limit > 0) {
-      query = query.limit(options.limit);
+    if (limit > 0) {
+      query = query.limit(limit);
     }
 
     const { data, error } = await query;
     if (error || !Array.isArray(data)) {
-      return [];
+      failed = true;
+    } else {
+      rows = data as WebsiteMediaItem[];
     }
-    return data as WebsiteMediaItem[];
   } catch {
-    return [];
+    failed = true;
   }
+
+  if (failed) {
+    cacheLife({ stale: 30, revalidate: 10, expire: 60 });
+  } else {
+    cacheLife('hours');
+  }
+  return rows;
+}
+
+export async function getPublishedWebsiteMedia(options?: {
+  placements?: WebsiteMediaPlacement[];
+  projectSlug?: string;
+  limit?: number;
+}): Promise<WebsiteMediaItem[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const placementsKey =
+    options?.placements && options.placements.length > 0
+      ? [...options.placements].sort().join(',')
+      : '';
+  const projectSlug = options?.projectSlug?.trim() ?? '';
+  const limit = options?.limit && options.limit > 0 ? options.limit : 0;
+
+  return loadPublishedWebsiteMediaCached(placementsKey, projectSlug, limit);
 }
 
 export function formatFileSize(bytes: number): string {

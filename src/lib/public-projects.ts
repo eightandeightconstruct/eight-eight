@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { PublicProject } from '@/config/company';
 import { getSupabasePublicEnv, isSupabaseConfigured } from '@/lib/supabase/env';
@@ -35,8 +36,12 @@ export function toPublicProject(
   };
 }
 
-export async function getPublishedPublicProjects(): Promise<PublicProjectRow[]> {
-  if (!isSupabaseConfigured()) return [];
+async function loadPublishedPublicProjectsCached(): Promise<PublicProjectRow[]> {
+  'use cache';
+  cacheTag('public-projects');
+
+  let failed = false;
+  let rows: PublicProjectRow[] = [];
 
   try {
     const { url, publishableKey } = getSupabasePublicEnv();
@@ -53,18 +58,35 @@ export async function getPublishedPublicProjects(): Promise<PublicProjectRow[]> 
       .order('created_at', { ascending: false });
 
     if (error || !Array.isArray(data)) {
-      return [];
+      failed = true;
+    } else {
+      rows = data as PublicProjectRow[];
     }
-    return data as PublicProjectRow[];
   } catch {
-    return [];
+    failed = true;
   }
+
+  if (failed) {
+    cacheLife({ stale: 30, revalidate: 10, expire: 60 });
+  } else {
+    cacheLife('hours');
+  }
+  return rows;
 }
 
-export async function getPublishedPublicProjectBySlug(
+export async function getPublishedPublicProjects(): Promise<PublicProjectRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  return loadPublishedPublicProjectsCached();
+}
+
+async function loadPublishedPublicProjectBySlugCached(
   slug: string
 ): Promise<PublicProjectRow | null> {
-  if (!isSupabaseConfigured() || !slug.trim()) return null;
+  'use cache';
+  cacheTag('public-projects', `public-project:${slug}`);
+
+  let failed = false;
+  let row: PublicProjectRow | null = null;
 
   try {
     const { url, publishableKey } = getSupabasePublicEnv();
@@ -75,15 +97,35 @@ export async function getPublishedPublicProjectBySlug(
     const { data, error } = await supabase
       .from('public_projects')
       .select(COLUMNS)
-      .eq('slug', slug.trim())
+      .eq('slug', slug)
       .eq('is_published', true)
       .maybeSingle();
 
-    if (error || !data) return null;
-    return data as PublicProjectRow;
+    if (error) {
+      failed = true;
+    } else {
+      row = (data as PublicProjectRow | null) ?? null;
+    }
   } catch {
-    return null;
+    failed = true;
   }
+
+  if (failed) {
+    cacheLife({ stale: 30, revalidate: 10, expire: 60 });
+  } else if (!row) {
+    cacheLife('minutes');
+  } else {
+    cacheLife('hours');
+  }
+  return row;
+}
+
+export async function getPublishedPublicProjectBySlug(
+  slug: string
+): Promise<PublicProjectRow | null> {
+  const normalized = slug.trim();
+  if (!isSupabaseConfigured() || !normalized) return null;
+  return loadPublishedPublicProjectBySlugCached(normalized);
 }
 
 export async function getAllPublicProjectsForPortal(): Promise<{

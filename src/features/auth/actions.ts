@@ -16,6 +16,35 @@ export interface AuthActionResult {
   message?: string;
 }
 
+function resolveBaseUrl(headerStore: Headers): string {
+  const isProd = process.env.NODE_ENV === 'production';
+  const envBaseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const isLocalEnvUrl = Boolean(
+    envBaseUrl && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(envBaseUrl)
+  );
+
+  if (envBaseUrl && !(isProd && isLocalEnvUrl)) {
+    return envBaseUrl.replace(/\/$/, '');
+  }
+
+  const forwardedHost = headerStore.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = headerStore.get('host')?.split(',')[0]?.trim();
+  const rawHost = forwardedHost || host;
+  const rawProto = headerStore.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const proto =
+    rawProto === 'http' || rawProto === 'https'
+      ? rawProto
+      : isProd
+        ? 'https'
+        : 'http';
+
+  if (rawHost && /^[a-z0-9.:-]+$/i.test(rawHost)) {
+    return `${proto}://${rawHost}`;
+  }
+
+  return 'http://localhost:3000';
+}
+
 export async function signInAction(
   rawValues: unknown,
   nextPath?: string | null
@@ -101,15 +130,16 @@ export async function requestPasswordResetAction(
   }
 
   const headerStore = await headers();
-  const host = headerStore.get('host');
-  const proto = headerStore.get('x-forwarded-proto') ?? 'http';
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL ?? (host ? `${proto}://${host}` : 'http://localhost:3000');
+  const baseUrl = resolveBaseUrl(headerStore);
 
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${baseUrl.replace(/\/$/, '')}/api/auth/callback?next=/portal/reset-password`,
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${baseUrl}/api/auth/callback?next=/portal/reset-password`,
   });
+
+  if (error) {
+    console.error('[auth/reset] resetPasswordForEmail failed:', error.message);
+  }
 
   // Neutral response prevents account email enumeration
   return {

@@ -27,6 +27,21 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // Fast path: no Supabase cookie means zero reason to hit Supabase Auth
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'));
+
+  if (!hasSupabaseCookie) {
+    if (isPortalRoute && !isPublicPortalRoute) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/portal/login';
+      loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return supabaseResponse;
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string;
 

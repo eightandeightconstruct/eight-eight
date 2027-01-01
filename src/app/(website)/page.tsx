@@ -51,7 +51,7 @@ export default function HomePage() {
           </h1>
 
           <p className="ee-reveal ee-reveal-d2 mt-4 max-w-lg text-[15px] leading-relaxed text-slate-100/95 sm:text-base">
-            Homes, commercial spaces, and turnkey finishing — clean design with live
+            Homes, commercial spaces, and turnkey finishing &mdash; clean design with live
             supervision.
           </p>
 

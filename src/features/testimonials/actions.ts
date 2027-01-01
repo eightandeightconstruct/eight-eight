@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { AuthorizationError, requireRole } from '@/lib/permissions/guards';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -24,6 +24,7 @@ function normalizeOptional(value?: string): string | null {
 }
 
 function revalidateSites() {
+  updateTag('testimonials');
   revalidatePath('/');
   revalidatePath('/about');
   revalidatePath('/portal/testimonials');

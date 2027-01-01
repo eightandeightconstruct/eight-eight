@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag, updateTag } from 'next/cache';
 import { AuthorizationError, requireRole } from '@/lib/permissions/guards';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -25,6 +25,7 @@ function opt(val?: string): string | null {
 
 function revalidatePublicProjectViews(slug?: string) {
   revalidateTag('public-projects', 'max');
+  updateTag('public-projects');
   revalidatePath('/');
   revalidatePath('/projects');
   if (slug) {

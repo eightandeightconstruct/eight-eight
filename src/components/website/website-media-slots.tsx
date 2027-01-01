@@ -60,7 +60,6 @@ export async function HeroMediaBackdrop() {
           src={hero.public_url}
           alt={hero.alt_text ?? hero.title}
           fill
-          unoptimized
           loading="eager"
           fetchPriority="high"
           sizes="100vw"

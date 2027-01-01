@@ -41,7 +41,7 @@ export async function TestimonialsSection() {
           const stars = Math.min(5, Math.max(1, item.rating || 5));
           const subtitle = [item.client_role, item.company_name, item.location]
             .filter((part): part is string => Boolean(part && part.trim().length > 0))
-            .join(' · ');
+            .join(' \u00b7 ');
           const projectTitle = item.project_slug
             ? projectMap.get(item.project_slug) ?? null
             : null;
